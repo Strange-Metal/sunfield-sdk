@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sunfield"
-version = "0.1.0"
+version = "0.1.1"
 description = "Official Python SDK for Sunfield — stateful headless Blender sandboxes and elastic Cycles OptiX GPU burst for AI agents"
 readme = "README.md"
 requires-python = ">=3.11"
