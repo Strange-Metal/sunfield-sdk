@@ -38,6 +38,7 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://sunfield.dev"
+Repository = "https://github.com/Strange-Metal/sunfield-sdk"
 Documentation = "https://sunfield.dev/skill.md"
 "API Reference" = "https://sunfield.dev/docs"
 "Remote MCP" = "https://sunfield.dev/mcp-server"

@@ -41,6 +41,7 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://sunfield.dev/mcp-server"
+Repository = "https://github.com/Strange-Metal/sunfield-sdk"
 Documentation = "https://sunfield.dev/skill.md"
 "Remote MCP Endpoint" = "https://sunfield.dev/mcp"
 "Server Card" = "https://sunfield.dev/.well-known/mcp/server-card.json"
