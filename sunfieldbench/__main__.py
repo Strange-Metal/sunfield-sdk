@@ -28,7 +28,7 @@ def main() -> int:
 
     api_key = os.environ.get("SUNFIELD_API_KEY", "").strip()
     if not api_key:
-        print("Error: set SUNFIELD_API_KEY (claim $1.00 free at https://sunfield.dev/start)", file=sys.stderr)
+        print("Error: set SUNFIELD_API_KEY (claim $1.00 free at https://sunfield.dev/login)", file=sys.stderr)
         return 2
 
     task_ids = {s.strip() for s in args.tasks.split(",") if s.strip()} or None

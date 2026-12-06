@@ -29,7 +29,7 @@ If your MCP client only supports local `stdio` servers:
 }
 ```
 
-Get a free `$1.00` trial API key at [sunfield.dev/start](https://sunfield.dev/start). See [sunfield.dev/mcp-server](https://sunfield.dev/mcp-server) for the full 15-tool Remote MCP reference and [sunfield.dev/pricing](https://sunfield.dev/pricing) for rates and capacity plans.
+Get a free `$1.00` trial API key at [sunfield.dev/login](https://sunfield.dev/login). See [sunfield.dev/mcp-server](https://sunfield.dev/mcp-server) for the full 15-tool Remote MCP reference, [sunfield.dev/blog](https://sunfield.dev/blog) for engineering benchmarks, and [sunfield.dev/pricing](https://sunfield.dev/pricing) for rates and capacity plans.
 
 ## Local `stdio` Tools
 
@@ -38,7 +38,7 @@ Get a free `$1.00` trial API key at [sunfield.dev/start](https://sunfield.dev/st
 | `sunfield_balance` | Check credit balance (USD) & recent ledger entries |
 | `sunfield_create_session` | Claim a warm headless Blender sandbox (`studio`, `empty`, `default`) |
 | `sunfield_list_sessions` | List active & recent sessions |
-| `sunfield_exec` | Execute `bpy` code with `tmpfs` crash auto-recovery & `SceneDiff` |
+| `sunfield_exec` | Execute `bpy` code with automatic crash recovery & `SceneDiff` |
 | `sunfield_inspect` | Multi-view EEVEE preview returning **native MCP `ImageContent` PNGs + spatial telemetry JSON** (bounds, framing, BVH collisions, floating objects) |
 | `sunfield_fork` | Branch scene state into N parallel child sessions |
 | `sunfield_render` | Burst-render Cycles OptiX frames with pre-flight cost probe & `max_cost_usd` cap |

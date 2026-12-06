@@ -59,7 +59,7 @@ for name, op, loc, sc in specs:
         task_id="multi_lighting_fork",
         category="product_photography",
         title="Parallel Multi-Lighting Fork",
-        description="Branch one studio scene into 3 independent tmpfs sandboxes and verify distinct lighting variations.",
+        description="Branch one studio scene into 3 independent sandboxes and verify distinct lighting variations.",
         bpy_setup="""
 bpy.ops.mesh.primitive_torus_add(location=(0.0, 0.0, 0.12), major_radius=0.35, minor_radius=0.12)
 obj = bpy.context.active_object

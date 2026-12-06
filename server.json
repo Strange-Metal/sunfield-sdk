@@ -3,7 +3,7 @@
   "name": "dev.sunfield/sunfield",
   "title": "Sunfield — Headless Blender GPU Sandboxes & Cycles OptiX Rendering",
   "description": "Headless Blender 4.5 GPU sandboxes for AI agents: stateful bpy, AOV inspect & Cycles OptiX.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "websiteUrl": "https://sunfield.dev",
   "repository": {
     "url": "https://github.com/Strange-Metal/sunfield-sdk",
@@ -19,14 +19,14 @@
     {
       "registryType": "pypi",
       "identifier": "sunfield-mcp",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
           "name": "SUNFIELD_API_KEY",
-          "description": "Sunfield API key (sunfield_sk_..., $1.00 free trial at https://sunfield.dev/start)",
+          "description": "Sunfield API key (sunfield_sk_..., $1.00 free trial at https://sunfield.dev/login)",
           "isRequired": true,
           "isSecret": true
         },

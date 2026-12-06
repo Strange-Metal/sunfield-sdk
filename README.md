@@ -1,8 +1,8 @@
 # Sunfield SDK, Remote MCP & SunfieldBench
 
-**Cloud 3D runtime for autonomous AI agents — *"E2B / Browserbase for Blender."***
+**Cloud 3D runtime for autonomous AI agents: *"E2B / Browserbase for Blender."***
 
-Sunfield ([sunfield.dev](https://sunfield.dev)) runs warm, isolated headless Blender 4.5 GPU sandboxes (`--network=none`, read-only rootfs, cgroup limits) over a zero-install **Streamable HTTP Remote MCP** (`https://sunfield.dev/mcp`, OAuth 2.1) and typed **Python SDK** — with `2.4 ms` stateful `bpy` execution, `392 ms` automatic crash recovery, `459 ms` multi-view EEVEE/Cycles inspection + exact `BVHTree` collision telemetry, 149 pre-cached CC0 Poly Haven assets, `fork()` scene branching, and elastic Cycles OptiX burst rendering behind hard `max_cost_usd` caps.
+Sunfield ([sunfield.dev](https://sunfield.dev)) runs warm, isolated headless Blender 4.5 GPU sandboxes with zero outbound egress over a zero-install **Streamable HTTP Remote MCP** (`https://sunfield.dev/mcp`, OAuth 2.1) and typed **Python SDK**, with `2.4 ms` stateful `bpy` execution, sub-second automatic crash recovery, `459 ms` multi-view EEVEE/Cycles inspection + exact `BVHTree` collision telemetry, 149 pre-cached CC0 Poly Haven assets, `fork()` scene branching, and elastic Cycles OptiX burst rendering behind hard `max_cost_usd` caps.
 
 ![Sunfield Multi-Lighting Product Studio Cycles OptiX Proof](assets/proof-product-studio.jpg)
 *One 4K product model branched via `fork()` across three studio lighting setups (Obsidian Tungsten · Daylight Loft · Amber Noir) on Sunfield Cycles OptiX AgX.*
@@ -36,8 +36,14 @@ Claude Code discovers OAuth 2.1 + PKCE automatically, opens a browser tab to cla
 ### Local STDIO Bridge (`sunfield-mcp`)
 For MCP hosts that only support STDIO transport:
 ```bash
-export SUNFIELD_API_KEY="sunfield_sk_..."  # claim at https://sunfield.dev/start
+export SUNFIELD_API_KEY="sunfield_sk_..."  # claim at https://sunfield.dev/login
 uvx sunfield-mcp
+```
+
+Or run the official non-root Docker image built from the repository root [`Dockerfile`](Dockerfile):
+```bash
+docker build -t sunfield-mcp .
+docker run --rm -i -e SUNFIELD_API_KEY="sunfield_sk_..." sunfield-mcp
 ```
 
 ---
@@ -46,7 +52,7 @@ uvx sunfield-mcp
 
 ```bash
 uv add sunfield
-export SUNFIELD_API_KEY="sunfield_sk_..."  # $1.00 free at https://sunfield.dev/start
+export SUNFIELD_API_KEY="sunfield_sk_..."  # $1.00 free at https://sunfield.dev/login
 ```
 
 ```python
@@ -80,14 +86,16 @@ with Sunfield(api_key=os.environ["SUNFIELD_API_KEY"]) as sf:
 ---
 
 ## Runnable Examples (`examples/`)
-- [`examples/product_studio_agent.py`](examples/product_studio_agent.py) — Autonomous product-shot loop: build/upload geometry, detect & auto-fix floating parts via `inspect()`, `fork(3)` studio lighting branches, and Cycles OptiX burst-render under `$0.50`.
-- [`examples/robotics_domain_rand.py`](examples/robotics_domain_rand.py) — Robotics / Physical AI synthetic dataset loop: domain-randomize tabletop scenes, filter colliding grasps via `BVHTree`, and export RGB + linear Z-depth + world normals + instance segmentation + 3D world AABB JSON.
-- [`examples/claude_code_remote_mcp.md`](examples/claude_code_remote_mcp.md) — Copy-paste Remote MCP configs and verification prompts for Claude Code, Cursor, Windsurf, and OpenAI Agents SDK.
+- [`examples/gltf_packshots_agx.py`](examples/gltf_packshots_agx.py): Headless glTF-to-Cycles AgX product packshot script matching our [packshot benchmark note](https://sunfield.dev/blog/gltf-to-cycles-agx-product-packshots) (`uv run examples/gltf_packshots_agx.py`).
+- [`examples/blender_45_intrinsics_aov.py`](examples/blender_45_intrinsics_aov.py): Specular-metal robotics synthetic data + exact OpenCV `K` & `R|t` calibration export matching our [robotics AOV benchmark note](https://sunfield.dev/blog/specular-metal-robotics-synthetic-data) (`uv run examples/blender_45_intrinsics_aov.py`).
+- [`examples/product_studio_agent.py`](examples/product_studio_agent.py): Autonomous product-shot loop: build/upload geometry, detect and fix floating parts via `inspect()`, `fork(3)` studio lighting branches, and Cycles OptiX burst-render under `$0.50`.
+- [`examples/robotics_domain_rand.py`](examples/robotics_domain_rand.py): Robotics / Physical AI synthetic dataset loop: domain-randomize tabletop scenes, filter colliding grasps via `BVHTree`, and export RGB + linear Z-depth + world normals + instance segmentation + 3D world AABB JSON.
+- [`examples/claude_code_remote_mcp.md`](examples/claude_code_remote_mcp.md): Copy-paste Remote MCP configs and verification prompts for Claude Code, Cursor, Windsurf, and OpenAI Agents SDK.
 
 ---
 
 ## SunfieldBench v0.1 (`sunfieldbench/`)
-A deterministic 8-task benchmark suite for evaluating 3D agents and headless Blender infrastructure on spatial correctness (`BVHTree` zero-collision, zero-floating, frustum framing coverage), `tmpfs` crash recovery, multi-branch `fork()`, AOV completeness, and metered GPU cost:
+A deterministic 8-task benchmark suite for evaluating 3D agents and headless Blender infrastructure on spatial correctness (`BVHTree` zero-collision, zero-floating, frustum framing coverage), automatic crash recovery, multi-branch `fork()`, AOV completeness, and metered GPU cost:
 
 ```bash
 # Inspect all 8 deterministic tasks offline
@@ -112,12 +120,13 @@ uv run --with sunfield python -m sunfieldbench --run --out results.json
 | `budget_guardrail_probe` | infrastructure | PASS | 66.4 ms | 613 ms | 1.577 s | $0.000631 |
 | **Total (`8 / 8`, 100% pass)** | — | **8 / 8** | **76.0 ms med** | **795 ms med** | **6.543 s** | **$0.002617** |
 
-*Measured end-to-end over public HTTPS against `https://sunfield.dev` (fresh `--network=none` Docker sandbox per task with isolated pre-warmed EEVEE shader cache; Cycles OptiX 32 spp @ 512×512 billed at `$0.00040/GPU-s`).*
+*Measured end-to-end over public HTTPS against `https://sunfield.dev` (fresh zero-egress GPU sandbox per task with pre-warmed EEVEE shader cache; Cycles OptiX 32 spp @ 512×512 billed at `$0.00040/GPU-s`).*
 
 ---
 
 ## Links & Docs
-- **Get $1.00 free GPU credits:** [sunfield.dev/start](https://sunfield.dev/start)
+- **Get $1.00 free GPU credits:** [sunfield.dev/login](https://sunfield.dev/login)
+- **Engineering blog & benchmarks:** [sunfield.dev/blog](https://sunfield.dev/blog) ([glTF-to-Cycles AgX packshots](https://sunfield.dev/blog/gltf-to-cycles-agx-product-packshots) · [Specular-metal robotics AOVs](https://sunfield.dev/blog/specular-metal-robotics-synthetic-data))
 - **Pricing & workload cost estimator:** [sunfield.dev/pricing](https://sunfield.dev/pricing) (`$0.00025/s` interactive · `$0.00040/s` Cycles OptiX · Studio `$299/mo` · Production `$999/mo`)
 - **Hosted Blender MCP guide:** [sunfield.dev/guides/hosted-blender-mcp](https://sunfield.dev/guides/hosted-blender-mcp)
 - **BlenderProc Cloud API guide:** [sunfield.dev/guides/blenderproc-cloud-api](https://sunfield.dev/guides/blenderproc-cloud-api)
