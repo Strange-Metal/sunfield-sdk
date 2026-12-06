@@ -7,7 +7,7 @@ Official Python SDK for [Sunfield](https://sunfield.dev) — warm, isolated head
 Claim **$1.00 in free GPU credits** (no credit card required) at [sunfield.dev/start](https://sunfield.dev/start).
 
 ```bash
-pip install sunfield
+uv add sunfield
 export SUNFIELD_API_KEY="sunfield_sk_..."
 ```
 
