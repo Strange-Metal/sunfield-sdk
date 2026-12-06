@@ -37,7 +37,7 @@ Claude Code discovers OAuth 2.1 + PKCE automatically, opens a browser tab to cla
 For MCP hosts that only support STDIO transport:
 ```bash
 export SUNFIELD_API_KEY="sunfield_sk_..."  # claim at https://sunfield.dev/start
-uvx --from ./mcp sunfield-mcp
+uvx sunfield-mcp
 ```
 
 ---
@@ -45,7 +45,7 @@ uvx --from ./mcp sunfield-mcp
 ## Python SDK Quickstart (`sdk/python/`)
 
 ```bash
-pip install -e ./sdk/python
+pip install sunfield
 export SUNFIELD_API_KEY="sunfield_sk_..."  # $1.00 free at https://sunfield.dev/start
 ```
 
