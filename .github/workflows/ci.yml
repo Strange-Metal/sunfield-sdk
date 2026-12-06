@@ -16,7 +16,7 @@ jobs:
           python-version: "3.12"
       - name: Lint and test SDK + SunfieldBench
         run: |
-          uv venv
+          uv venv --clear
           uv pip install -e ./sdk/python pytest ruff
           .venv/bin/ruff check sdk/python/sunfield sunfieldbench tests
           PYTHONPATH=. .venv/bin/pytest tests/ -q
