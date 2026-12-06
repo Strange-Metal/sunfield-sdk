@@ -1,4 +1,4 @@
-name: Publish to PyPI
+name: Publish sunfield to PyPI
 
 on:
   push:
@@ -19,15 +19,3 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: dist-sdk
-
-  publish-sunfield-mcp:
-    needs: publish-sunfield
-    runs-on: ubuntu-latest
-    environment: pypi
-    steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-      - run: uv build ./mcp --out-dir dist-mcp
-      - uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          packages-dir: dist-mcp
