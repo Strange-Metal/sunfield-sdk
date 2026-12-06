@@ -1,5 +1,7 @@
 # Sunfield SDK, Remote MCP & SunfieldBench
 
+[![Sunfield — Headless Blender GPU Sandboxes & Cycles OptiX Rendering MCP connector – tool definition quality and endpoint health on Glama](https://glama.ai/mcp/connectors/dev.sunfield/sunfield/badges/score.svg)](https://glama.ai/mcp/connectors/dev.sunfield/sunfield)
+
 **Cloud 3D runtime for autonomous AI agents: *"E2B / Browserbase for Blender."***
 
 Sunfield ([sunfield.dev](https://sunfield.dev)) runs warm, isolated headless Blender 4.5 GPU sandboxes with zero outbound egress over a zero-install **Streamable HTTP Remote MCP** (`https://sunfield.dev/mcp`, OAuth 2.1) and typed **Python SDK**, with `2.4 ms` stateful `bpy` execution, sub-second automatic crash recovery, `459 ms` multi-view EEVEE/Cycles inspection + exact `BVHTree` collision telemetry, 149 pre-cached CC0 Poly Haven assets, `fork()` scene branching, and elastic Cycles OptiX burst rendering behind hard `max_cost_usd` caps.
