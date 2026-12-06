@@ -1,5 +1,7 @@
 # `sunfield-mcp` — Official Sunfield MCP Server
 
+[![Sunfield — Headless Blender GPU Sandboxes & Cycles OptiX Rendering MCP connector – tool definition quality and endpoint health on Glama](https://glama.ai/mcp/connectors/dev.sunfield/sunfield/badges/score.svg)](https://glama.ai/mcp/connectors/dev.sunfield/sunfield)
+
 Give Claude Code, Cursor, Windsurf, Codex, or any MCP-compatible agent isolated headless Blender 4.5 GPU sandboxes with visual feedback (`ImageContent` + spatial JSON) and elastic Cycles OptiX burst rendering.
 
 ## Recommended: Zero-Install Hosted Remote MCP (`https://sunfield.dev/mcp`)
