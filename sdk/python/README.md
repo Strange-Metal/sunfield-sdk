@@ -1,10 +1,10 @@
 # `sunfield` — Python SDK for Sunfield Headless Blender GPU Sandboxes
 
-Official Python SDK for [Sunfield](https://sunfield.dev) — warm, isolated headless Blender 4.5 GPU sandboxes (`--network=none`), sub-second multi-view visual & `BVHTree` spatial inspection, 149 CC0 Poly Haven assets, `tmpfs` scene forking, and elastic Cycles OptiX burst rendering behind hard `max_cost_usd` caps.
+Official Python SDK for [Sunfield](https://sunfield.dev): warm, isolated headless Blender 4.5 GPU sandboxes, sub-second multi-view visual & `BVHTree` spatial inspection, 149 CC0 Poly Haven assets, scene forking, and elastic Cycles OptiX burst rendering behind hard `max_cost_usd` caps.
 
 ## Quickstart
 
-Claim **$1.00 in free GPU credits** (no credit card required) at [sunfield.dev/start](https://sunfield.dev/start).
+Claim **$1.00 in free GPU credits** (no credit card required) at [sunfield.dev/login](https://sunfield.dev/login).
 
 ```bash
 uv add sunfield
@@ -27,5 +27,6 @@ with Sunfield(api_key=os.environ["SUNFIELD_API_KEY"]) as sf:
 ## Links
 - Documentation & Agent Skill: [sunfield.dev/skill.md](https://sunfield.dev/skill.md)
 - Hosted Remote MCP (`https://sunfield.dev/mcp`): [sunfield.dev/mcp-server](https://sunfield.dev/mcp-server)
+- Engineering Blog & Benchmarks: [sunfield.dev/blog](https://sunfield.dev/blog)
 - Pricing & Estimator: [sunfield.dev/pricing](https://sunfield.dev/pricing)
 - Examples & SunfieldBench: [github.com/Strange-Metal/sunfield-sdk](https://github.com/Strange-Metal/sunfield-sdk)

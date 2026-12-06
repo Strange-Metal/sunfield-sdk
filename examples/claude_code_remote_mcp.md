@@ -18,7 +18,7 @@ Restart or run `/mcp` — Claude Code opens a browser tab to authorize via OAuth
   }
 }
 ```
-For CI or headless environments with a static Bearer key (claimed at [sunfield.dev/start](https://sunfield.dev/start)):
+For CI or headless environments with a static Bearer key (claimed at [sunfield.dev/login](https://sunfield.dev/login)):
 ```json
 {
   "mcpServers": {

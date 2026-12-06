@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sunfield"
-version = "0.1.1"
+version = "0.1.2"
 description = "Official Python SDK for Sunfield — stateful headless Blender sandboxes and elastic Cycles OptiX GPU burst for AI agents"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -42,6 +42,7 @@ Repository = "https://github.com/Strange-Metal/sunfield-sdk"
 Documentation = "https://sunfield.dev/skill.md"
 "API Reference" = "https://sunfield.dev/docs"
 "Remote MCP" = "https://sunfield.dev/mcp-server"
+"Engineering Blog" = "https://sunfield.dev/blog"
 
 [project.optional-dependencies]
 dev = [
