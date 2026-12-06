@@ -1,0 +1,9 @@
+{
+  "$schema": "https://glama.ai/mcp/schemas/server.json",
+  "maintainers": ["protortyp"],
+  "name": "Sunfield",
+  "description": "Hosted headless Blender 4.5 GPU sandboxes, multi-view EEVEE/Cycles AOV inspection with BVHTree spatial telemetry, 149 CC0 Poly Haven assets, tmpfs scene forking, and elastic Cycles OptiX rendering over Streamable HTTP Remote MCP.",
+  "url": "https://sunfield.dev/mcp",
+  "documentationUrl": "https://sunfield.dev/mcp-server",
+  "license": "MIT"
+}

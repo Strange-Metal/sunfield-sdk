@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "dev.sunfield/sunfield",
+  "title": "Sunfield — Headless Blender GPU Sandboxes & Cycles OptiX Rendering",
+  "description": "Stateful headless Blender 4.5 sandboxes for AI agents: 2.4ms warm bpy exec, 459ms multi-view EEVEE/Cycles AOV inspection with exact BVHTree collision JSON, 149 CC0 Poly Haven assets with VLM contact sheets, tmpfs scene fork(), in-chat Stripe top-ups, and multi-GPU Cycles OptiX burst rendering.",
+  "version": "0.1.0",
+  "websiteUrl": "https://sunfield.dev",
+  "repository": {
+    "url": "https://github.com/protortyp/sunfield-sdk",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://sunfield.dev/mcp"
+    }
+  ]
+}

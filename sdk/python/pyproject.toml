@@ -1,0 +1,65 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sunfield"
+version = "0.1.0"
+description = "Official Python SDK for Sunfield — stateful headless Blender sandboxes and elastic Cycles OptiX GPU burst for AI agents"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+authors = [{name = "Strange Metal, Inc.", email = "contact@strangemetal.org"}]
+keywords = [
+    "blender",
+    "bpy",
+    "headless-blender",
+    "cycles",
+    "optix",
+    "ai-agents",
+    "3d-sandbox",
+    "synthetic-data",
+    "rendering-api",
+    "mcp",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Graphics :: 3D Rendering",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "httpx>=0.27.0",
+    "pydantic>=2.9.0",
+]
+
+[project.urls]
+Homepage = "https://sunfield.dev"
+Documentation = "https://sunfield.dev/skill.md"
+"API Reference" = "https://sunfield.dev/docs"
+"Remote MCP" = "https://sunfield.dev/mcp-server"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.7.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["sunfield"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP"]
