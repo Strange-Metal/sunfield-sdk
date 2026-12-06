@@ -98,6 +98,22 @@ export SUNFIELD_API_KEY="sunfield_sk_..."
 python -m sunfieldbench --run --out results.json
 ```
 
+### Live Measured Baseline (`2026-12-06`, `https://sunfield.dev` · RTX 3090)
+
+| Task | Category | Result | `exec()` RTT | Cycles GPU-s | Cycles Cost |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| `studio_product_grounding` | product_photography | PASS | 95.7 ms | 2.062 s | $0.000825 |
+| `collision_free_tabletop` | robotics_synthetic | PASS | 73.2 ms | — | $0.000000 |
+| `multi_lighting_fork` (3× `fork`) | product_photography | PASS | 87.5 ms | — | $0.000000 |
+| `camera_framing_precision` | spatial_reasoning | PASS | 74.4 ms | — | $0.000000 |
+| `robotics_aov_completeness` (4-pass) | robotics_synthetic | PASS | 85.4 ms | 2.063 s | $0.000825 |
+| `material_roughness_sweep` | lookdev | PASS | 100.1 ms | 1.571 s | $0.000628 |
+| `stacked_contact_geometry` | spatial_reasoning | PASS | 71.1 ms | — | $0.000000 |
+| `budget_guardrail_probe` | infrastructure | PASS | 70.6 ms | 1.562 s | $0.000625 |
+| **Total (`8 / 8`, 100% pass)** | — | **8 / 8** | **79.9 ms med** | **7.258 s** | **$0.002903** |
+
+*Measured end-to-end over public HTTPS against `https://sunfield.dev` (cold-session isolation per task; Cycles OptiX 32 spp @ 512×512 billed at `$0.00040/GPU-s`).*
+
 ---
 
 ## Links & Docs

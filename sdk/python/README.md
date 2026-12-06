@@ -28,4 +28,4 @@ with Sunfield(api_key=os.environ["SUNFIELD_API_KEY"]) as sf:
 - Documentation & Agent Skill: [sunfield.dev/skill.md](https://sunfield.dev/skill.md)
 - Hosted Remote MCP (`https://sunfield.dev/mcp`): [sunfield.dev/mcp-server](https://sunfield.dev/mcp-server)
 - Pricing & Estimator: [sunfield.dev/pricing](https://sunfield.dev/pricing)
-- Examples & SunfieldBench: [github.com/protortyp/sunfield-sdk](https://github.com/protortyp/sunfield-sdk)
+- Examples & SunfieldBench: [github.com/Strange-Metal/sunfield-sdk](https://github.com/Strange-Metal/sunfield-sdk)

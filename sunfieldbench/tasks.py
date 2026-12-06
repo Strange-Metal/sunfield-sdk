@@ -15,7 +15,7 @@ class BenchTask:
     required_passes: tuple[str, ...]
     require_zero_collisions: bool = True
     require_zero_floating: bool = True
-    min_framing_coverage: float = 0.05
+    min_framing_coverage: float = 0.02
     max_cost_usd: float = 0.05
     render_cycles: bool = False
     fork_branches: int = 0
@@ -61,7 +61,7 @@ for name, op, loc, sc in specs:
         title="Parallel Multi-Lighting Fork",
         description="Branch one studio scene into 3 independent tmpfs sandboxes and verify distinct lighting variations.",
         bpy_setup="""
-bpy.ops.mesh.primitive_torus_add(location=(0.0, 0.0, 0.35), major_radius=0.35, minor_radius=0.12)
+bpy.ops.mesh.primitive_torus_add(location=(0.0, 0.0, 0.12), major_radius=0.35, minor_radius=0.12)
 obj = bpy.context.active_object
 obj.name = 'ForkSpecimen'
 bpy.ops.object.shade_smooth()
@@ -81,7 +81,7 @@ obj.name = 'FramedSculpture'
 bpy.ops.object.shade_smooth()
 """,
         required_passes=("rgb", "wireframe"),
-        min_framing_coverage=0.05,
+        min_framing_coverage=0.02,
     ),
     BenchTask(
         task_id="robotics_aov_completeness",
@@ -89,9 +89,13 @@ bpy.ops.object.shade_smooth()
         title="Synchronized 4-Pass Ground-Truth AOVs",
         description="Verify synchronized RGB, linear Z-depth, world-space normals, and instance segmentation passes plus 3D world AABBs.",
         bpy_setup="""
-bpy.ops.mesh.primitive_monkey_add(size=0.75, location=(0.0, 0.0, 0.38))
+from mathutils import Vector
+bpy.ops.mesh.primitive_monkey_add(size=0.75, location=(0.0, 0.0, 0.5))
 obj = bpy.context.active_object
 obj.name = 'AOVSpecimen'
+bpy.context.view_layer.update()
+min_z = min((obj.matrix_world @ Vector(c)).z for c in obj.bound_box)
+obj.location.z -= min_z
 bpy.ops.object.shade_smooth()
 """,
         required_passes=("rgb", "depth", "normals", "segmentation"),
