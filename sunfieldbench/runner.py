@@ -55,14 +55,25 @@ def score_telemetry(
     """Score a task purely deterministically from Sunfield inspect() telemetry and artifacts."""
     collisions = telemetry.get("collisions") or []
     floating = telemetry.get("floating_objects") or []
-    framing = telemetry.get("framing") or {}
-    coverage = float(framing.get("coverage", 0.0) or 0.0)
+    objects = telemetry.get("objects") or []
+    hero_meshes = [
+        o for o in objects if o.get("type") == "MESH" and o.get("name") != "StudioFloor"
+    ]
+    if hero_meshes:
+        max_cov = max(float(o.get("screen_coverage_pct") or 0.0) for o in hero_meshes) / 100.0
+        any_visible = any(bool(o.get("visible_in_camera")) for o in hero_meshes)
+        any_clipped = any(bool(o.get("clipped_by_frustum")) for o in hero_meshes)
+        framing_ok = any_visible and not any_clipped and max_cov >= task.min_framing_coverage
+    else:
+        framing = telemetry.get("framing") or {}
+        coverage = float(framing.get("coverage", 0.0) or 0.0)
+        framing_ok = coverage >= task.min_framing_coverage if framing else True
 
     checks = {
         "passes_complete": set(task.required_passes).issubset(produced_passes),
         "zero_collisions": (len(collisions) == 0) if task.require_zero_collisions else True,
         "zero_floating": (len(floating) == 0) if task.require_zero_floating else True,
-        "framing_ok": coverage >= task.min_framing_coverage if framing else True,
+        "framing_ok": framing_ok,
         "render_ok": render_ok,
         "fork_ok": fork_ok,
     }

@@ -38,7 +38,26 @@ def test_sunfieldbench_has_8_deterministic_tasks_and_scores_correctly():
     t0 = BENCHMARK_TASKS[0]
     ok, checks = score_telemetry(
         t0,
-        {"collisions": [], "floating_objects": [], "framing": {"coverage": 0.42}},
+        {
+            "collisions": [],
+            "floating_objects": [],
+            "objects": [
+                {
+                    "name": "StudioFloor",
+                    "type": "MESH",
+                    "visible_in_camera": True,
+                    "clipped_by_frustum": True,
+                    "screen_coverage_pct": 85.0,
+                },
+                {
+                    "name": "BenchHeroProduct",
+                    "type": "MESH",
+                    "visible_in_camera": True,
+                    "clipped_by_frustum": False,
+                    "screen_coverage_pct": 14.5,
+                },
+            ],
+        },
         {"rgb", "depth"},
     )
     assert ok is True
@@ -46,10 +65,23 @@ def test_sunfieldbench_has_8_deterministic_tasks_and_scores_correctly():
 
     bad, bad_checks = score_telemetry(
         t0,
-        {"collisions": [{"a": "X", "b": "Y", "penetration_depth": 0.02}], "floating_objects": ["X"], "framing": {"coverage": 0.42}},
+        {
+            "collisions": [{"a": "X", "b": "Y", "penetration_depth": 0.02}],
+            "floating_objects": ["X"],
+            "objects": [
+                {
+                    "name": "BenchHeroProduct",
+                    "type": "MESH",
+                    "visible_in_camera": True,
+                    "clipped_by_frustum": True,
+                    "screen_coverage_pct": 0.5,
+                }
+            ],
+        },
         {"rgb"},
     )
     assert bad is False
     assert bad_checks["zero_collisions"] is False
     assert bad_checks["zero_floating"] is False
+    assert bad_checks["framing_ok"] is False
     assert bad_checks["passes_complete"] is False
