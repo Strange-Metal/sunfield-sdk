@@ -43,3 +43,6 @@ Get a free `$1.00` trial API key at [sunfield.dev/start](https://sunfield.dev/st
 | `sunfield_fork` | Branch scene state into N parallel child sessions |
 | `sunfield_render` | Burst-render Cycles OptiX frames with pre-flight cost probe & `max_cost_usd` cap |
 | `sunfield_close_session` | Close session & settle exact active GPU-seconds |
+
+<!-- mcp-name: dev.sunfield/sunfield -->
+mcp-name: dev.sunfield/sunfield
