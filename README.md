@@ -98,21 +98,21 @@ export SUNFIELD_API_KEY="sunfield_sk_..."
 uv run --with sunfield python -m sunfieldbench --run --out results.json
 ```
 
-### Live Measured Baseline (`2026-12-06`, `https://sunfield.dev` · RTX 3090)
+### Live Measured Baseline (`2026-12-06`, `https://sunfield.dev` · RTX 3090 · 33s full suite)
 
-| Task | Category | Result | `exec()` RTT | Cycles GPU-s | Cycles Cost |
-| :--- | :--- | :---: | :---: | :---: | :---: |
-| `studio_product_grounding` | product_photography | PASS | 95.7 ms | 2.062 s | $0.000825 |
-| `collision_free_tabletop` | robotics_synthetic | PASS | 73.2 ms | — | $0.000000 |
-| `multi_lighting_fork` (3× `fork`) | product_photography | PASS | 87.5 ms | — | $0.000000 |
-| `camera_framing_precision` | spatial_reasoning | PASS | 74.4 ms | — | $0.000000 |
-| `robotics_aov_completeness` (4-pass) | robotics_synthetic | PASS | 85.4 ms | 2.063 s | $0.000825 |
-| `material_roughness_sweep` | lookdev | PASS | 100.1 ms | 1.571 s | $0.000628 |
-| `stacked_contact_geometry` | spatial_reasoning | PASS | 71.1 ms | — | $0.000000 |
-| `budget_guardrail_probe` | infrastructure | PASS | 70.6 ms | 1.562 s | $0.000625 |
-| **Total (`8 / 8`, 100% pass)** | — | **8 / 8** | **79.9 ms med** | **7.258 s** | **$0.002903** |
+| Task | Category | Result | `exec()` RTT | Cold `inspect()` | Cycles GPU-s | Cycles Cost |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| `studio_product_grounding` | product_photography | PASS | 89.4 ms | 788 ms | 1.677 s | $0.000671 |
+| `collision_free_tabletop` | robotics_synthetic | PASS | 96.1 ms | 1,062 ms | — | $0.000000 |
+| `multi_lighting_fork` (3× `fork`) | product_photography | PASS | 85.5 ms | 608 ms | — | $0.000000 |
+| `camera_framing_precision` | spatial_reasoning | PASS | 64.3 ms | 803 ms | — | $0.000000 |
+| `robotics_aov_completeness` (4-pass) | robotics_synthetic | PASS | 66.5 ms | 1,227 ms | 1.706 s | $0.000682 |
+| `material_roughness_sweep` | lookdev | PASS | 102.5 ms | 918 ms | 1.583 s | $0.000633 |
+| `stacked_contact_geometry` | spatial_reasoning | PASS | 64.3 ms | 718 ms | — | $0.000000 |
+| `budget_guardrail_probe` | infrastructure | PASS | 66.4 ms | 613 ms | 1.577 s | $0.000631 |
+| **Total (`8 / 8`, 100% pass)** | — | **8 / 8** | **76.0 ms med** | **795 ms med** | **6.543 s** | **$0.002617** |
 
-*Measured end-to-end over public HTTPS against `https://sunfield.dev` (cold-session isolation per task; Cycles OptiX 32 spp @ 512×512 billed at `$0.00040/GPU-s`).*
+*Measured end-to-end over public HTTPS against `https://sunfield.dev` (fresh `--network=none` Docker sandbox per task with isolated pre-warmed EEVEE shader cache; Cycles OptiX 32 spp @ 512×512 billed at `$0.00040/GPU-s`).*
 
 ---
 
