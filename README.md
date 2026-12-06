@@ -45,7 +45,7 @@ uvx sunfield-mcp
 ## Python SDK Quickstart (`sdk/python/`)
 
 ```bash
-pip install sunfield
+uv add sunfield
 export SUNFIELD_API_KEY="sunfield_sk_..."  # $1.00 free at https://sunfield.dev/start
 ```
 
@@ -91,11 +91,11 @@ A deterministic 8-task benchmark suite for evaluating 3D agents and headless Ble
 
 ```bash
 # Inspect all 8 deterministic tasks offline
-python -m sunfieldbench --list
+uv run --with sunfield python -m sunfieldbench --list
 
 # Run live against https://sunfield.dev
 export SUNFIELD_API_KEY="sunfield_sk_..."
-python -m sunfieldbench --run --out results.json
+uv run --with sunfield python -m sunfieldbench --run --out results.json
 ```
 
 ### Live Measured Baseline (`2026-12-06`, `https://sunfield.dev` · RTX 3090)
