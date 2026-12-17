@@ -109,24 +109,29 @@ def sunfield_inspect(
     passes: list[str] | None = None,
     width: int = 512,
     height: int = 512,
+    reference_image: str | None = None,
+    reference_compare: list[str] | None = None,
     include_images: bool = True,
 ) -> list[TextContent | ImageContent]:
     """Render fast multi-view EEVEE previews + spatial telemetry (bounds, framing, collisions, floating objects).
 
-    Returns structured spatial JSON alongside native MCP ImageContent so multimodal models
-    can directly see rendered camera/top/front/iso_3q views.
+    Supports conditioning passes ('clay', 'edges', 'depth', 'normals') and optional reference_image comparison
+    ('side_by_side', 'overlay', 'diff') returning SSIM and edge-IoU alignment telemetry alongside PNG images.
     """
     client = _get_client()
     res = client.sessions.get(session_id).inspect(
         views=views or ["camera", "iso_3q"],
         passes=passes or ["rgb"],
         resolution=(width, height),
+        reference_image=reference_image,
+        reference_compare=reference_compare,
     )
 
     summary: dict[str, Any] = {
         "ok": res.ok,
         "duration_ms": res.duration_ms,
         "telemetry": res.telemetry,
+        "reference_match": res.reference_match,
         "artifacts": [a.model_dump() for a in res.artifacts],
         "error": res.error,
     }
@@ -188,6 +193,50 @@ def sunfield_render(
         max_cost_usd=max_cost_usd,
     )
     return json.dumps(res.model_dump(), indent=2)
+
+
+@mcp.tool()
+def sunfield_fetch_file(
+    session_id: str,
+    url: str,
+    filename: str | None = None,
+    subdir: str | None = None,
+    extract: bool = False,
+) -> str:
+    """Stage a public HTTPS asset or reference photo into a live session without opening sandbox egress."""
+    res = _get_client().sessions.get(session_id).fetch_file(
+        url,
+        filename=filename,
+        subdir=subdir,
+        extract=extract,
+    )
+    return json.dumps(res.model_dump(), indent=2)
+
+
+@mcp.tool()
+def sunfield_export(
+    session_id: str,
+    format: str = "glb",
+    target_engine: str = "blender",
+    max_texture_res: int | None = None,
+    pack_textures: bool = True,
+) -> str:
+    """Export the live scene to blend, glb, fbx, usd, usdc, or usdz with engine presets and optional texture budget."""
+    client = _get_client()
+    body: dict[str, object] = {
+        "format": format,
+        "target_engine": target_engine,
+        "pack_textures": pack_textures,
+    }
+    if max_texture_res is not None:
+        body["max_texture_res"] = max_texture_res
+    data = client._request(
+        "POST",
+        f"/v1/sessions/{session_id}/export",
+        json=body,
+        timeout=150.0,
+    )
+    return json.dumps(data, indent=2)
 
 
 @mcp.tool()

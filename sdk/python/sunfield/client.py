@@ -77,21 +77,34 @@ class Session:
         checks: list[str] | None = None,
         engine: str = "eevee",
         cycles_samples: int = 16,
+        fallback_to_cycles: bool = True,
+        raycast_region: tuple[float, float, float, float] | None = None,
+        raycast_grid: int = 8,
+        reference_image: str | None = None,
+        reference_compare: list[str] | None = None,
         summary_only: bool = False,
         max_objects: int = 50,
         timeout_s: float = 60.0,
     ) -> InspectResult:
         payload: dict[str, Any] = {
-            "views": views or ["camera", "iso_3q"],
-            "passes": passes or ["rgb"],
+            "views": views if views is not None else ["camera", "iso_3q"],
+            "passes": passes if passes is not None else ["rgb"],
             "resolution": list(resolution),
-            "checks": checks or ["bounds", "framing", "collisions", "floating"],
+            "checks": checks if checks is not None else ["bounds", "framing", "collisions", "floating"],
             "engine": engine,
             "cycles_samples": cycles_samples,
+            "fallback_to_cycles": fallback_to_cycles,
             "summary_only": summary_only,
             "max_objects": max_objects,
             "timeout_s": timeout_s,
         }
+        if raycast_region is not None:
+            payload["raycast_region"] = list(raycast_region)
+            payload["raycast_grid"] = int(raycast_grid)
+        if reference_image is not None:
+            payload["reference_image"] = reference_image
+            if reference_compare is not None:
+                payload["reference_compare"] = list(reference_compare)
         data = self._client._request(
             "POST",
             f"/v1/sessions/{self.session_id}/inspect",
@@ -100,20 +113,88 @@ class Session:
         )
         return InspectResult.model_validate(data)
 
-    def upload_file(self, local_path: str | Path, filename: str | None = None) -> SessionFile:
+    def inspect_summary(
+        self,
+        *,
+        summary_only: bool = True,
+        max_objects: int = 50,
+        timeout_s: float = 30.0,
+    ) -> InspectResult:
+        """Run a zero-render telemetry and missing_images pre-flight check."""
+        data = self._client._request(
+            "GET",
+            f"/v1/sessions/{self.session_id}/inspect",
+            params={
+                "summary_only": str(summary_only).lower(),
+                "max_objects": max_objects,
+                "timeout_s": timeout_s,
+            },
+            timeout=timeout_s + 15.0,
+        )
+        return InspectResult.model_validate(data)
+
+    def upload_file(
+        self,
+        local_path: str | Path,
+        filename: str | None = None,
+        *,
+        subdir: str | None = None,
+        extract: bool = False,
+        strip_components: int = 0,
+        flatten_single_root: bool = False,
+    ) -> SessionFile:
         path = Path(local_path)
         fname = filename or path.name
+        form_data: dict[str, str] = {"filename": fname}
+        if subdir:
+            form_data["subdir"] = subdir
+        if extract:
+            form_data["extract"] = "true"
+        if strip_components:
+            form_data["strip_components"] = str(int(strip_components))
+        if flatten_single_root:
+            form_data["flatten_single_root"] = "true"
         with path.open("rb") as fh:
             resp = self._client._http.post(
                 f"/v1/sessions/{self.session_id}/files",
                 headers={"Authorization": f"Bearer {self._client.api_key}"},
                 files={"file": (fname, fh, "application/octet-stream")},
-                data={"filename": fname},
-                timeout=180.0,
+                data=form_data,
+                timeout=300.0 if extract else 180.0,
             )
         if resp.status_code >= 400:
             raise SunfieldError(resp.status_code, resp.text)
         return SessionFile.model_validate(resp.json())
+
+    def fetch_file(
+        self,
+        url: str,
+        *,
+        filename: str | None = None,
+        subdir: str | None = None,
+        extract: bool = False,
+        strip_components: int = 0,
+        flatten_single_root: bool = False,
+        timeout_s: float = 180.0,
+    ) -> SessionFile:
+        """Fetch a public HTTPS asset or reference image into the session via the control plane."""
+        payload: dict[str, Any] = {
+            "url": url,
+            "extract": extract,
+            "strip_components": int(strip_components),
+            "flatten_single_root": flatten_single_root,
+        }
+        if filename is not None:
+            payload["filename"] = filename
+        if subdir is not None:
+            payload["subdir"] = subdir
+        data = self._client._request(
+            "POST",
+            f"/v1/sessions/{self.session_id}/files/from-url",
+            json=payload,
+            timeout=timeout_s,
+        )
+        return SessionFile.model_validate(data)
 
     def list_files(self) -> list[SessionFile]:
         rows = self._client._request("GET", f"/v1/sessions/{self.session_id}/files")
@@ -123,12 +204,28 @@ class Session:
         safe_name = _safe_rel_path(filename, "filename")
         return self._client._request("DELETE", f"/v1/sessions/{self.session_id}/files/{safe_name}")
 
-    def export(self, dest: str | Path | None = None, *, format: str = "blend", timeout_s: float = 120.0) -> bytes | Path:
-        if format not in {"blend", "glb"}:
+    def export(
+        self,
+        dest: str | Path | None = None,
+        *,
+        format: str = "blend",
+        target_engine: str = "blender",
+        max_texture_res: int | None = None,
+        pack_textures: bool = True,
+        timeout_s: float = 150.0,
+    ) -> bytes | Path:
+        if format not in {"blend", "glb", "fbx", "usd", "usdc", "usdz"}:
             raise ValueError(f"Unsupported export format: {format!r}")
+        if target_engine not in {"blender", "unreal", "isaac", "unity"}:
+            raise ValueError(f"Unsupported target_engine: {target_engine!r}")
+        params: dict[str, Any] = {"format": format, "target_engine": target_engine}
+        if max_texture_res is not None:
+            params["max_texture_res"] = int(max_texture_res)
+        if not pack_textures:
+            params["pack_textures"] = "false"
         resp = self._client._http.get(
             f"/v1/sessions/{self.session_id}/export",
-            params={"format": format},
+            params=params,
             headers={"Authorization": f"Bearer {self._client.api_key}"},
             timeout=timeout_s,
         )
@@ -169,6 +266,30 @@ class Session:
             timeout=120.0,
         )
 
+    def import_asset(
+        self,
+        asset_id: str,
+        *,
+        provider: str = "polyhaven",
+        resolution: str = "4k",
+        format: str = "auto",
+        stage_to_session: bool = False,
+        timeout_s: float = 300.0,
+    ) -> dict[str, Any]:
+        """Sanctioned host-side fetch of a 4K/8K CC0 Poly Haven asset into the read-only NVMe volume."""
+        return self._client._request(
+            "POST",
+            f"/v1/sessions/{self.session_id}/assets/import",
+            json={
+                "provider": provider,
+                "asset_id": asset_id,
+                "resolution": resolution,
+                "format": format,
+                "stage_to_session": stage_to_session,
+            },
+            timeout=timeout_s,
+        )
+
     def stash(self, name: str, *, format: str = "blend", timeout_s: float = 120.0) -> StashItem:
         data = self._client._request(
             "POST",
@@ -206,6 +327,7 @@ class Session:
         samples: int = 64,
         resolution: tuple[int, int] = (1024, 1024),
         frames: list[int] | None = None,
+        supersample: float = 1.0,
         probe_samples: int = 8,
         max_cost_usd: float = 1.0,
         timeout_s: float = 120.0,
@@ -218,6 +340,7 @@ class Session:
                 "samples": samples,
                 "resolution": list(resolution),
                 "frames": frames or [1],
+                "supersample": float(supersample),
                 "probe_samples": probe_samples,
                 "max_cost_usd": max_cost_usd,
                 "timeout_s": timeout_s,
@@ -234,23 +357,36 @@ class Session:
         frames: list[int] | None = None,
         aov_passes: list[str] | None = None,
         use_denoising: bool = True,
+        supersample: float = 1.0,
         max_cost_usd: float = 1.0,
         probe_samples: int = 8,
+        reuse_probe: bool = True,
         timeout_s: float = 300.0,
+        compile_video: bool = False,
+        video_fps: int = 24,
+        video_crf: int = 18,
         async_mode: bool = False,
+        label: str | None = None,
     ) -> RenderResult:
-        payload = {
+        payload: dict[str, Any] = {
             "engine": engine,
             "samples": samples,
             "resolution": list(resolution),
             "frames": frames or [1],
             "aov_passes": aov_passes or ["rgb"],
             "use_denoising": use_denoising,
+            "supersample": float(supersample),
             "max_cost_usd": max_cost_usd,
             "probe_samples": probe_samples,
+            "reuse_probe": reuse_probe,
             "timeout_s": timeout_s,
+            "compile_video": compile_video,
+            "video_fps": video_fps,
+            "video_crf": video_crf,
             "async": async_mode,
         }
+        if label:
+            payload["label"] = label
         req_timeout = 60.0 if async_mode else (timeout_s + 35.0)
         data = self._client._request(
             "POST",
@@ -259,6 +395,46 @@ class Session:
             timeout=req_timeout,
         )
         return RenderResult.model_validate(data)
+
+    def render_frames(
+        self,
+        frames: list[int],
+        *,
+        engine: str = "cycles",
+        samples: int = 64,
+        resolution: tuple[int, int] = (1920, 1080),
+        aov_passes: list[str] | None = None,
+        use_denoising: bool = True,
+        supersample: float = 1.0,
+        max_cost_usd: float = 2.0,
+        probe_samples: int = 8,
+        reuse_probe: bool = True,
+        timeout_s: float = 3600.0,
+        compile_video: bool = True,
+        video_fps: int = 24,
+        video_crf: int = 18,
+        async_mode: bool = True,
+        label: str | None = None,
+    ) -> RenderResult:
+        """Render an animation frame sequence with compile_video=True enabled by default."""
+        return self.render(
+            engine=engine,
+            samples=samples,
+            resolution=resolution,
+            frames=frames,
+            aov_passes=aov_passes,
+            use_denoising=use_denoising,
+            supersample=supersample,
+            max_cost_usd=max_cost_usd,
+            probe_samples=probe_samples,
+            reuse_probe=reuse_probe,
+            timeout_s=timeout_s,
+            compile_video=compile_video,
+            video_fps=video_fps,
+            video_crf=video_crf,
+            async_mode=async_mode,
+            label=label,
+        )
 
     def close(self) -> dict[str, Any]:
         if self._closed:
@@ -271,11 +447,23 @@ class _SessionsResource:
     def __init__(self, client: Sunfield) -> None:
         self._client = client
 
-    def create(self, *, preset: str = "studio", pool: str = "interactive") -> Session:
+    def create(
+        self,
+        *,
+        preset: str = "studio",
+        pool: str = "interactive",
+        memory_gb: int | str | None = None,
+        label: str | None = None,
+    ) -> Session:
+        payload: dict[str, Any] = {"preset": preset, "pool": pool}
+        if memory_gb is not None:
+            payload["memory_gb"] = memory_gb
+        if label is not None:
+            payload["label"] = label
         data = self._client._request(
             "POST",
             "/v1/sessions",
-            json={"preset": preset, "pool": pool},
+            json=payload,
             timeout=60.0,
         )
         return Session(
@@ -347,12 +535,37 @@ class Sunfield:
     def balance(self) -> Balance:
         return Balance.model_validate(self._request("GET", "/v1/account/balance"))
 
+    def list_assets(
+        self,
+        q: str | None = None,
+        *,
+        kind: str | None = None,
+        category: str | None = None,
+        resolution: str | None = None,
+        mounted_only: bool = False,
+        limit: int = 48,
+    ) -> dict[str, Any]:
+        params: dict[str, Any] = {"limit": limit}
+        if q:
+            params["q"] = q
+        if kind:
+            params["kind"] = kind
+        if category:
+            params["category"] = category
+        if resolution:
+            params["resolution"] = resolution
+        if mounted_only:
+            params["mounted_only"] = "true"
+        return self._request("GET", "/v1/assets", params=params)
+
     def search_assets(
         self,
         q: str | None = None,
         *,
         kind: str | None = None,
         category: str | None = None,
+        resolution: str | None = None,
+        mounted_only: bool = False,
         limit: int = 12,
     ) -> dict[str, Any]:
         params: dict[str, Any] = {"limit": limit}
@@ -362,6 +575,10 @@ class Sunfield:
             params["kind"] = kind
         if category:
             params["category"] = category
+        if resolution:
+            params["resolution"] = resolution
+        if mounted_only:
+            params["mounted_only"] = "true"
         return self._request("GET", "/v1/assets/search", params=params)
 
     def list_stash(self) -> list[StashItem]:
@@ -475,6 +692,46 @@ class Sunfield:
         )
         if resp.status_code >= 400:
             raise SunfieldError(resp.status_code, resp.text)
+        out = Path(dest)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(resp.content)
+        return out
+
+    def download_job_contact_sheet(
+        self,
+        job_id: str,
+        dest: str | Path | None = None,
+        *,
+        grid: str | None = "2x2",
+        cols: int | None = None,
+        rows: int | None = None,
+        max_frames: int | None = None,
+        thumb_w: int = 320,
+        width: int | None = None,
+        timeout_s: float = 120.0,
+    ) -> bytes | Path:
+        safe_jid = _safe_id(job_id, "job_id")
+        params: dict[str, Any] = {"thumb_w": thumb_w}
+        if width is not None:
+            params["width"] = width
+        if cols is not None:
+            params["cols"] = cols
+        if rows is not None:
+            params["rows"] = rows
+        if max_frames is not None:
+            params["max_frames"] = max_frames
+        if grid is not None and cols is None and rows is None and max_frames is None:
+            params["grid"] = grid
+        resp = self._http.get(
+            f"/v1/jobs/{safe_jid}/contact-sheet.jpg",
+            params=params,
+            headers={"Authorization": f"Bearer {self.api_key}"},
+            timeout=timeout_s,
+        )
+        if resp.status_code >= 400:
+            raise SunfieldError(resp.status_code, resp.text)
+        if dest is None:
+            return resp.content
         out = Path(dest)
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_bytes(resp.content)
