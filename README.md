@@ -94,6 +94,7 @@ with Sunfield(api_key=os.environ["SUNFIELD_API_KEY"]) as sf:
 ---
 
 ## Runnable Examples (`examples/`)
+- [`examples/sutro_swimmer_aovs.py`](examples/sutro_swimmer_aovs.py): Companion Blender 5.2.5 LTS script for our [Sutro Baths Cycles vs. 3D-conditioned AI breakdown](https://sunfield.dev/blog/sutro-baths) — strips 42-vert GLTF bone-widget `Icosphere`s, builds a Blender 5.2 safe compositor, and renders aligned `1920×1080` Cycles OptiX RGB + depth + normals AOVs in one job (`14.8 s`, `$0.0045` billed).
 - [`examples/midnight_rangefinder.py`](examples/midnight_rangefinder.py): Zero-upload flagship quickstart matching [`sunfield.dev/skill.md`](https://sunfield.dev/skill.md) — renders a 4K vintage rangefinder on roasted walnut under tungsten + Venetian gobo, then statefully switches to cold Nordic slate concrete in `80 ms` inside the same session (`43 s` total, `$0.0155` billed).
 - [`examples/sku_packshot_pipeline.py`](examples/sku_packshot_pipeline.py): Production e-commerce furniture pipeline turning one master model into 20 `2048×2048` colorways + a 48-frame 360° spin (`$0.1658` billed, [full side-by-side benchmark](https://sunfield.dev/guides/ecommerce-packshot-benchmark)).
 - [`examples/reference_to_3d_pipeline.py`](examples/reference_to_3d_pipeline.py): Reference-to-3D pipeline: camera PnP (`solve_camera_pnp`), AI-mesh cleanup (`clean_ai_mesh`), `reference_image` SSIM/Edge-IoU overlay, `fork()` lookdev, and Unreal `.fbx` / Isaac Sim `.usdz` / `.glb` multi-engine export ([guide](https://sunfield.dev/guides/reference-to-3d-pipeline)).
@@ -138,7 +139,7 @@ uv run --with sunfield python -m sunfieldbench --run --out results.json
 ## Links & Docs
 - **Get $1.00 free GPU credits:** [sunfield.dev/login](https://sunfield.dev/login)
 - **Reference-to-3D & Multi-Engine Export guide:** [sunfield.dev/guides/reference-to-3d-pipeline](https://sunfield.dev/guides/reference-to-3d-pipeline)
-- **Engineering blog & benchmarks:** [sunfield.dev/blog](https://sunfield.dev/blog) ([240-frame dolly for $0.91](https://sunfield.dev/blog/240-frame-cycles-optix-dolly-under-one-dollar) · [Unreal FBX & Isaac OpenUSD export](https://sunfield.dev/blog/blender-5-2-optix-to-unreal-fbx-isaac-usdz-api) · [glTF-to-Cycles AgX packshots](https://sunfield.dev/blog/gltf-to-cycles-agx-product-packshots))
+- **Engineering blog & benchmarks:** [sunfield.dev/blog](https://sunfield.dev/blog) ([Sutro Baths: Cycles vs. 3D-conditioned AI](https://sunfield.dev/blog/sutro-baths) · [20 furniture colorways in Python](https://sunfield.dev/blog/blender-furniture-colorway-automation-python) · [240-frame dolly for $0.91](https://sunfield.dev/blog/240-frame-cycles-optix-dolly-under-one-dollar) · [Unreal FBX & Isaac OpenUSD export](https://sunfield.dev/blog/blender-5-2-optix-to-unreal-fbx-isaac-usdz-api))
 - **Pricing & workload cost estimator:** [sunfield.dev/pricing](https://sunfield.dev/pricing) (`$0.00025/s` interactive · `$0.00040/s` Cycles OptiX · Builder `$39/mo` · Studio `$299/mo` · Production `$999/mo` · `$99` migration pilot)
 - **Hosted Blender MCP guide:** [sunfield.dev/guides/hosted-blender-mcp](https://sunfield.dev/guides/hosted-blender-mcp)
 - **BlenderProc Cloud API guide:** [sunfield.dev/guides/blenderproc-cloud-api](https://sunfield.dev/guides/blenderproc-cloud-api)
