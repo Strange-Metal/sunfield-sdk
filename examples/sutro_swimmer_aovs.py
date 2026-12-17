@@ -6,7 +6,7 @@
 """Sutro Baths 1896: Blender 5.2 Cycles Beauty + Depth + Normals AOV pipeline.
 
 Companion script for:
-https://sunfield.dev/blog/sutro-baths-cycles-vs-3d-conditioned-ai
+https://sunfield.dev/blog/sutro-baths
 
 Demonstrates the exact production lessons from rebuilding the 1896 Sutro Baths
 pool lane on Blender 5.2.5 LTS:
