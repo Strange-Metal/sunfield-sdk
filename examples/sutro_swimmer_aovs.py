@@ -56,7 +56,7 @@ try:
     scene.view_settings.look = "AgX - Medium High Contrast"
 except Exception:
     pass
-scene.view_settings.exposure = -0.35
+scene.view_settings.exposure = -3.4
 scene.view_settings.gamma = 1.0
 
 
@@ -111,20 +111,26 @@ def add_box(name, center, size, mat):
     return obj
 
 
-# Golden-hour Pacific Nishita sky looking west through the glass curtain wall
+# Golden-hour Pacific physical sky looking west through the glass curtain wall
 world = bpy.data.worlds.new("SutroGoldenHour")
 scene.world = world
-world.use_nodes = True
+if not world.use_nodes:
+    world.use_nodes = True
 wnt = world.node_tree
 wnt.nodes.clear()
 sky = wnt.nodes.new("ShaderNodeTexSky")
-sky.sky_type = "NISHITA"
+for candidate in ("MULTIPLE_SCATTERING", "SINGLE_SCATTERING", "NISHITA"):
+    try:
+        sky.sky_type = candidate
+        break
+    except TypeError:
+        continue
 sky.sun_disc = True
 sky.sun_elevation = math.radians(8.5)
 sky.sun_rotation = math.radians(172.0)
-sky.air_density = 1.6
-sky.dust_density = 2.4
-sky.ozone_density = 1.2
+for attr, val in (("air_density", 1.6), ("dust_density", 2.4), ("ozone_density", 1.2)):
+    if hasattr(sky, attr):
+        setattr(sky, attr, val)
 bg = wnt.nodes.new("ShaderNodeBackground")
 bg.inputs["Strength"].default_value = 0.65
 wout = wnt.nodes.new("ShaderNodeOutputWorld")
@@ -198,16 +204,16 @@ for label, x_pos in (("6 FEET", -2.4), ("4 FEET", 1.8)):
     txt_obj.data.materials.append(mat_sign_txt)
     scene.collection.objects.link(txt_obj)
 
-# Water-level 85 mm cinema camera
+# Water-level 42 mm cinema camera framing the saltwater wake, depth signs, balcony, and sunlit glass wall
 cam_data = bpy.data.cameras.new("SutroCam")
-cam_data.lens = 85.0
+cam_data.lens = 42.0
 cam_data.sensor_width = 36.0
 cam_data.dof.use_dof = True
-cam_data.dof.focus_distance = 5.4
+cam_data.dof.focus_distance = 6.2
 cam_data.dof.aperture_fstop = 4.0
 cam = bpy.data.objects.new("SutroCam", cam_data)
-cam.location = (0.2, -5.2, 0.55)
-target = Vector((0.0, 3.0, 1.15))
+cam.location = (0.0, -5.8, 0.85)
+target = Vector((0.0, 4.0, 0.78))
 cam.rotation_euler = (target - cam.location).to_track_quat("-Z", "Y").to_euler()
 scene.collection.objects.link(cam)
 scene.camera = cam
@@ -250,6 +256,8 @@ def main() -> None:
         res = s.exec(SUTRO_AOV_SCENE_BPY, timeout_s=90.0)
         if res.stdout:
             print(res.stdout.strip())
+        if not res.ok:
+            raise RuntimeError(f"Scene build failed:\n{res.traceback or res.stderr}")
 
         # Render aligned Cycles OptiX Beauty + linear depth + world normals in one job
         job = s.render(
@@ -260,6 +268,8 @@ def main() -> None:
             use_denoising=True,
             max_cost_usd=0.20,
         )
+        if not job.ok:
+            raise RuntimeError(f"Render failed ({job.status}): {job.error}")
         saved = job.save_all(sf, out_dir / "sutro_lane")
         print(
             f"Saved {len(saved)} file(s) to {out_dir} in {time.perf_counter() - t0:.1f}s "
