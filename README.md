@@ -6,6 +6,9 @@
 
 Sunfield ([sunfield.dev](https://sunfield.dev)) runs warm, isolated headless **Blender 5.2.5 LTS** GPU sandboxes over **Streamable HTTP Remote MCP** (`https://sunfield.dev/mcp`, OAuth 2.1, **18 tools**) and a typed **Python SDK**: `2.4 ms` stateful `bpy` execution, sub-second crash recovery, multi-view EEVEE/Cycles AOV + `BVHTree` collision + `reference_image` SSIM/Edge-IoU inspection, `solve_camera_pnp` & `clean_ai_mesh`, 149 CC0 Poly Haven assets, non-destructive `.blend`/`.glb`/Unreal `.fbx`/Isaac Sim `.usdz` export, and metered Cycles OptiX rendering behind hard `max_cost_usd` caps.
 
+![Midnight Rangefinder: Roasted Walnut Tungsten vs. Stateful Nordic Slate Concrete Edit in One Session](assets/midnight-rangefinder-pair.jpg)
+*60-second out-of-the-box quickstart ([`examples/midnight_rangefinder.py`](examples/midnight_rangefinder.py), [`/skill.md`](https://sunfield.dev/skill.md)): two `1280×1600 @ 96 spp` Cycles OptiX studio renders inside one persistent session (`130 ms` build + `80 ms` stateful relight, **43 s total, `$0.0155` billed**, zero local Blender install, zero uploaded files).*
+
 ![Sunfield Reference-to-3D 4K Breakdown: Depth, World Normals, 16-Asset Studio Grid, and Final 4K Render](assets/proof-deckard-breakdown-2x2.jpg)
 *1,140-object anamorphic interior built & rendered end-to-end on Sunfield Blender 5.2: **5 native 4K stills @ 256 spp for $0.3143**, **240-frame 10 s dolly MP4 for $0.9144** (`0.8%` probe error), plus Unreal `.fbx` (`63 MB`), Isaac Sim `.usdz` (`59 MB`), and `.glb` (`99 MB`) exports ([full breakdown](https://sunfield.dev/guides/reference-to-3d-pipeline)).*
 
@@ -91,6 +94,8 @@ with Sunfield(api_key=os.environ["SUNFIELD_API_KEY"]) as sf:
 ---
 
 ## Runnable Examples (`examples/`)
+- [`examples/midnight_rangefinder.py`](examples/midnight_rangefinder.py): Zero-upload flagship quickstart matching [`sunfield.dev/skill.md`](https://sunfield.dev/skill.md) — renders a 4K vintage rangefinder on roasted walnut under tungsten + Venetian gobo, then statefully switches to cold Nordic slate concrete in `80 ms` inside the same session (`43 s` total, `$0.0155` billed).
+- [`examples/sku_packshot_pipeline.py`](examples/sku_packshot_pipeline.py): Production e-commerce furniture pipeline turning one master model into 20 `2048×2048` colorways + a 48-frame 360° spin (`$0.1658` billed, [full side-by-side benchmark](https://sunfield.dev/guides/ecommerce-packshot-benchmark)).
 - [`examples/reference_to_3d_pipeline.py`](examples/reference_to_3d_pipeline.py): Reference-to-3D pipeline: camera PnP (`solve_camera_pnp`), AI-mesh cleanup (`clean_ai_mesh`), `reference_image` SSIM/Edge-IoU overlay, `fork()` lookdev, and Unreal `.fbx` / Isaac Sim `.usdz` / `.glb` multi-engine export ([guide](https://sunfield.dev/guides/reference-to-3d-pipeline)).
 - [`examples/gltf_packshots_agx.py`](examples/gltf_packshots_agx.py): Headless glTF-to-Cycles AgX product packshot script matching our [packshot benchmark note](https://sunfield.dev/blog/gltf-to-cycles-agx-product-packshots) (`uv run examples/gltf_packshots_agx.py`).
 - [`examples/blender_45_intrinsics_aov.py`](examples/blender_45_intrinsics_aov.py): Specular-metal robotics synthetic data + exact OpenCV `K` & `R|t` calibration export matching our [robotics AOV benchmark note](https://sunfield.dev/blog/specular-metal-robotics-synthetic-data) (`uv run examples/blender_45_intrinsics_aov.py`).
