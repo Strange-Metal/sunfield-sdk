@@ -4,13 +4,16 @@
 
 **Cloud 3D runtime for autonomous AI agents: *"E2B / Browserbase for Blender."***
 
-Sunfield ([sunfield.dev](https://sunfield.dev)) runs warm, isolated headless Blender 4.5 GPU sandboxes with zero outbound egress over a zero-install **Streamable HTTP Remote MCP** (`https://sunfield.dev/mcp`, OAuth 2.1) and typed **Python SDK**, with `2.4 ms` stateful `bpy` execution, sub-second automatic crash recovery, `459 ms` multi-view EEVEE/Cycles inspection + exact `BVHTree` collision telemetry, 149 pre-cached CC0 Poly Haven assets, `fork()` scene branching, and elastic Cycles OptiX burst rendering behind hard `max_cost_usd` caps.
+Sunfield ([sunfield.dev](https://sunfield.dev)) runs warm, isolated headless **Blender 5.2.5 LTS** GPU sandboxes over **Streamable HTTP Remote MCP** (`https://sunfield.dev/mcp`, OAuth 2.1, **18 tools**) and a typed **Python SDK**: `2.4 ms` stateful `bpy` execution, sub-second crash recovery, multi-view EEVEE/Cycles AOV + `BVHTree` collision + `reference_image` SSIM/Edge-IoU inspection, `solve_camera_pnp` & `clean_ai_mesh`, 149 CC0 Poly Haven assets, non-destructive `.blend`/`.glb`/Unreal `.fbx`/Isaac Sim `.usdz` export, and metered Cycles OptiX rendering behind hard `max_cost_usd` caps.
+
+![Sunfield Reference-to-3D 4K Breakdown: Depth, World Normals, 16-Asset Studio Grid, and Final 4K Render](assets/proof-deckard-breakdown-2x2.jpg)
+*1,140-object anamorphic interior built & rendered end-to-end on Sunfield Blender 5.2: **5 native 4K stills @ 256 spp for $0.3143**, **240-frame 10 s dolly MP4 for $0.9144** (`0.8%` probe error), plus Unreal `.fbx` (`63 MB`), Isaac Sim `.usdz` (`59 MB`), and `.glb` (`99 MB`) exports ([full breakdown](https://sunfield.dev/guides/reference-to-3d-pipeline)).*
 
 ![Sunfield Multi-Lighting Product Studio Cycles OptiX Proof](assets/proof-product-studio.jpg)
-*One 4K product model branched via `fork()` across three studio lighting setups (Obsidian Tungsten · Daylight Loft · Amber Noir) on Sunfield Cycles OptiX AgX.*
+*One 4K product model branched via `fork()` across three studio lighting setups on Sunfield Cycles OptiX AgX.*
 
 ![Sunfield Ground-Truth 4-Pass AOV Proof](assets/proof-aovs-4pass.jpg)
-*Frame-aligned ground truth from one headless Blender 4.5 camera pose: Cycles OptiX RGB · Wireframe topology · World normals · Linear Z-depth.*
+*Frame-aligned ground truth from one headless camera pose: Cycles OptiX RGB · Wireframe · World normals · Linear Z-depth.*
 
 ---
 
@@ -22,7 +25,7 @@ Every new account starts with **$1.00 in free GPU credits** (~2,500 Cycles OptiX
 ```bash
 claude mcp add --transport http sunfield https://sunfield.dev/mcp
 ```
-Claude Code discovers OAuth 2.1 + PKCE automatically, opens a browser tab to claim your free credits, and exposes all **15 native MCP tools** (`sunfield_create_session`, `sunfield_exec`, `sunfield_inspect`, `sunfield_fork`, `sunfield_render`, `sunfield_search_assets`, `sunfield_stage_assets`, `sunfield_stash`, `sunfield_topup`, etc.).
+Claude Code discovers OAuth 2.1 + PKCE automatically, opens a browser tab to claim your free credits, and exposes all **18 native MCP tools** (`sunfield_create_session`, `sunfield_exec`, `sunfield_inspect`, `sunfield_fork`, `sunfield_export`, `sunfield_fetch_file`, `sunfield_render`, `sunfield_search_assets`, `sunfield_stage_assets`, `sunfield_import_asset`, `sunfield_stash`, `sunfield_topup`, etc.).
 
 ### Cursor, Windsurf, or VS Code (`mcp.json`)
 ```json
@@ -88,6 +91,7 @@ with Sunfield(api_key=os.environ["SUNFIELD_API_KEY"]) as sf:
 ---
 
 ## Runnable Examples (`examples/`)
+- [`examples/reference_to_3d_pipeline.py`](examples/reference_to_3d_pipeline.py): Reference-to-3D pipeline: camera PnP (`solve_camera_pnp`), AI-mesh cleanup (`clean_ai_mesh`), `reference_image` SSIM/Edge-IoU overlay, `fork()` lookdev, and Unreal `.fbx` / Isaac Sim `.usdz` / `.glb` multi-engine export ([guide](https://sunfield.dev/guides/reference-to-3d-pipeline)).
 - [`examples/gltf_packshots_agx.py`](examples/gltf_packshots_agx.py): Headless glTF-to-Cycles AgX product packshot script matching our [packshot benchmark note](https://sunfield.dev/blog/gltf-to-cycles-agx-product-packshots) (`uv run examples/gltf_packshots_agx.py`).
 - [`examples/blender_45_intrinsics_aov.py`](examples/blender_45_intrinsics_aov.py): Specular-metal robotics synthetic data + exact OpenCV `K` & `R|t` calibration export matching our [robotics AOV benchmark note](https://sunfield.dev/blog/specular-metal-robotics-synthetic-data) (`uv run examples/blender_45_intrinsics_aov.py`).
 - [`examples/product_studio_agent.py`](examples/product_studio_agent.py): Autonomous product-shot loop: build/upload geometry, detect and fix floating parts via `inspect()`, `fork(3)` studio lighting branches, and Cycles OptiX burst-render under `$0.50`.
@@ -128,8 +132,9 @@ uv run --with sunfield python -m sunfieldbench --run --out results.json
 
 ## Links & Docs
 - **Get $1.00 free GPU credits:** [sunfield.dev/login](https://sunfield.dev/login)
-- **Engineering blog & benchmarks:** [sunfield.dev/blog](https://sunfield.dev/blog) ([glTF-to-Cycles AgX packshots](https://sunfield.dev/blog/gltf-to-cycles-agx-product-packshots) · [Specular-metal robotics AOVs](https://sunfield.dev/blog/specular-metal-robotics-synthetic-data))
-- **Pricing & workload cost estimator:** [sunfield.dev/pricing](https://sunfield.dev/pricing) (`$0.00025/s` interactive · `$0.00040/s` Cycles OptiX · Studio `$299/mo` · Production `$999/mo`)
+- **Reference-to-3D & Multi-Engine Export guide:** [sunfield.dev/guides/reference-to-3d-pipeline](https://sunfield.dev/guides/reference-to-3d-pipeline)
+- **Engineering blog & benchmarks:** [sunfield.dev/blog](https://sunfield.dev/blog) ([240-frame dolly for $0.91](https://sunfield.dev/blog/240-frame-cycles-optix-dolly-under-one-dollar) · [Unreal FBX & Isaac OpenUSD export](https://sunfield.dev/blog/blender-5-2-optix-to-unreal-fbx-isaac-usdz-api) · [glTF-to-Cycles AgX packshots](https://sunfield.dev/blog/gltf-to-cycles-agx-product-packshots))
+- **Pricing & workload cost estimator:** [sunfield.dev/pricing](https://sunfield.dev/pricing) (`$0.00025/s` interactive · `$0.00040/s` Cycles OptiX · Builder `$39/mo` · Studio `$299/mo` · Production `$999/mo` · `$99` migration pilot)
 - **Hosted Blender MCP guide:** [sunfield.dev/guides/hosted-blender-mcp](https://sunfield.dev/guides/hosted-blender-mcp)
 - **BlenderProc Cloud API guide:** [sunfield.dev/guides/blenderproc-cloud-api](https://sunfield.dev/guides/blenderproc-cloud-api)
 - **Agent operating manual:** [sunfield.dev/skill.md](https://sunfield.dev/skill.md) · [llms.txt](https://sunfield.dev/llms.txt)

@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 if TYPE_CHECKING:
     from .client import Sunfield
@@ -38,7 +38,23 @@ class SceneDiff(BaseModel):
     added: list[str] = Field(default_factory=list)
     removed: list[str] = Field(default_factory=list)
     modified: list[str] = Field(default_factory=list)
+    added_count: int = 0
+    removed_count: int = 0
+    modified_count: int = 0
+    truncated: bool = False
     object_count: int = 0
+
+    @model_validator(mode="before")
+    @classmethod
+    def _backfill_counts(cls, data: Any) -> Any:
+        if isinstance(data, dict):
+            out = dict(data)
+            for key in ("added", "removed", "modified"):
+                cnt_key = f"{key}_count"
+                if cnt_key not in out or out[cnt_key] is None:
+                    out[cnt_key] = len(out.get(key) or [])
+            return out
+        return data
 
 
 class ExecResult(BaseModel):
@@ -53,6 +69,7 @@ class ExecResult(BaseModel):
     duration_ms: float = 0.0
     checkpoint_ms: float = 0.0
     recovery_ms: float | None = None
+    code_sha256: str | None = None
 
 
 class Artifact(BaseModel):
@@ -80,6 +97,25 @@ class SessionFile(BaseModel):
     size_bytes: int = 0
     sha256: str = ""
     created_at: float = 0.0
+    extracted: bool = False
+    extracted_dir: str | None = None
+    archive_filename: str | None = None
+    primary_file: str | None = None
+    primary_worker_path: str | None = None
+    extracted_count: int = 0
+    extracted_file_count: int = 0
+    extracted_files_count: int = 0
+    file_count: int = 1
+    extracted_bytes: int = 0
+    total_extracted_bytes: int = 0
+    top_level_entries: list[str] | None = None
+    extracted_sample: list[str] | None = None
+    extracted_sample_truncated: bool = False
+    files: list[str] | None = None
+    extracted_files: list[SessionFile] | None = None
+
+
+SessionFile.model_rebuild()
 
 
 class StashItem(BaseModel):
@@ -94,8 +130,15 @@ class StashItem(BaseModel):
 
 class InspectResult(BaseModel):
     ok: bool
+    engine: str | None = None
+    engine_used: str | None = None
+    fallback_used: bool = False
     artifacts: list[Artifact] = Field(default_factory=list)
     telemetry: dict[str, Any] | None = None
+    reference_match: dict[str, Any] | None = None
+    raycast: dict[str, Any] | None = None
+    missing_images: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
     duration_ms: float = 0.0
     error: str | None = None
 
@@ -132,7 +175,12 @@ class RenderResult(BaseModel):
     poll_url: str | None = None
     archive_url: str | None = None
     video_url: str | None = None
+    contact_sheet_url: str | None = None
+    video: dict[str, Any] | None = None
+    last_checkpoint_name: str | None = None
+    last_exec_sha256: str | None = None
     error: str | None = None
+    error_detail: dict[str, Any] | None = None
 
     @property
     def cost_usd(self) -> float:
