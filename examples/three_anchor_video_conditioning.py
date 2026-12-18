@@ -7,7 +7,7 @@
 
 Companion script for:
 https://sunfield.dev/solutions/3d-to-real-video
-https://sunfield.dev/blog/sutro-baths-60-second-3d-to-real-cinema
+https://sunfield.dev/blog/blender-depth-pass-to-wan-vace-workflow-guide
 
 Demonstrates the exact Sunfield side of the 60-second Sutro Baths 1896 cinema
 pipeline:
