@@ -102,7 +102,8 @@ with Sunfield(api_key=os.environ["SUNFIELD_API_KEY"]) as sf:
 
 ---
 
-## Runnable Examples (`examples/`)
+## Agent Skills (`skills/`) & Runnable Examples (`examples/`)
+- [`skills/parametric-furniture-studio/`](skills/parametric-furniture-studio/): Standalone Codex & Claude Code skill for designing custom millimeter-accurate furniture from one JSON spec, verifying ergonomic clearances & timber beam sag in stdlib Python, and rendering 4 synchronized Blender 5.2 Cycles views (room hero, joinery macro, open cable-trough/drawer cutaway, orthographic elevation) locally or on Sunfield cloud GPUs.
 - [`examples/relight_scanned_scene.py`](examples/relight_scanned_scene.py): Real2Sim & 3D scan relighting pipeline — upload any metric-scale `.glb`/`.blend` (e.g., from **SpAItial Proxima-1**, **GenRecon**, or CAD) or run zero-upload on a built-in CC0 chair, normalize and ground it on a shadow-catcher floor, render 4 calibrated Poly Haven HDRI lighting sweeps in Cycles OptiX AgX, and optionally export a SimReady `.usdz` for Isaac Sim / Unreal / ARKit.
 - [`examples/four_colorway_swatch_sheet.py`](examples/four_colorway_swatch_sheet.py): Zero-upload 4-colorway furniture studio swatch batch (`Natural Linen`, `Deep Forest Velvet`, `Cognac Saddle Leather`, `Charcoal Slate Bouclé`) on a seamless shadow-catcher sweep (`7.6 GPU-s`, `$0.00304` billed on RTX 3090).
 - [`examples/three_anchor_video_conditioning.py`](examples/three_anchor_video_conditioning.py): Zero-upload companion script for our [3D-to-Real Video solution](https://sunfield.dev/solutions/3d-to-real-video) — builds a vaulted poolside colonnade (or loads your `--scene .blend/.glb`) and renders an 81-frame `832x480` Cycles sequence plus start/mid/end (`f01, f41, f81`) `720p` keyframes and a `vace_manifest.json` for Three-Anchor Wan 2.1 VACE 14B.
@@ -150,10 +151,11 @@ uv run --with sunfield python -m sunfieldbench --run --out results.json
 ---
 
 ## Links & Docs
+- **Zero-signup interactive 20-colorway demo:** [sunfield.dev/play](https://sunfield.dev/play)
 - **Get $1.00 free GPU credits:** [sunfield.dev/login](https://sunfield.dev/login)
 - **Reference-to-3D & Multi-Engine Export guide:** [sunfield.dev/guides/reference-to-3d-pipeline](https://sunfield.dev/guides/reference-to-3d-pipeline)
-- **Engineering blog & benchmarks:** [sunfield.dev/blog](https://sunfield.dev/blog) ([Sutro Baths: Cycles vs. 3D-conditioned AI](https://sunfield.dev/blog/sutro-baths) · [20 furniture colorways in Python](https://sunfield.dev/blog/blender-furniture-colorway-automation-python) · [240-frame dolly for $0.91](https://sunfield.dev/blog/240-frame-cycles-optix-dolly-under-one-dollar) · [Unreal FBX & Isaac OpenUSD export](https://sunfield.dev/blog/blender-5-2-optix-to-unreal-fbx-isaac-usdz-api))
-- **Pricing & workload cost estimator:** [sunfield.dev/pricing](https://sunfield.dev/pricing) (`$0.00025/s` interactive · `$0.00040/s` Cycles OptiX · Builder `$39/mo` · Studio `$299/mo` · Production `$999/mo` · `$99` migration pilot)
+- **Engineering blog & benchmarks:** [sunfield.dev/blog](https://sunfield.dev/blog) ([Codex & Astra 6.3 on cloud GPUs](https://sunfield.dev/blog/running-codex-astra-blender-4k-renders-on-cloud-gpus) · [20 furniture colorways in Python](https://sunfield.dev/blog/blender-furniture-colorway-automation-python) · [240-frame dolly for $0.91](https://sunfield.dev/blog/240-frame-cycles-optix-dolly-under-one-dollar) · [Unreal FBX & Isaac OpenUSD export](https://sunfield.dev/blog/blender-5-2-optix-to-unreal-fbx-isaac-usdz-api))
+- **Pricing & workload cost estimator:** [sunfield.dev/pricing](https://sunfield.dev/pricing) (`$0.00025/s` interactive · `$0.00040/s` Cycles OptiX · `$5-$500` packs · Builder `$29/mo` · Studio `$199/mo` · Production `$799/mo` · `$99` migration pilot)
 - **Hosted Blender MCP guide:** [sunfield.dev/guides/hosted-blender-mcp](https://sunfield.dev/guides/hosted-blender-mcp)
 - **BlenderProc Cloud API guide:** [sunfield.dev/guides/blenderproc-cloud-api](https://sunfield.dev/guides/blenderproc-cloud-api)
 - **Agent operating manual:** [sunfield.dev/skill.md](https://sunfield.dev/skill.md) · [llms.txt](https://sunfield.dev/llms.txt)
