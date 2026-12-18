@@ -1,9 +1,9 @@
 """Zero-upload 4-colorway furniture SKU swatch batch + 2x2 contact sheet on Sunfield.
 
 Stages the built-in CC0 lounge chair (`model.modern_arm_chair_01`) and studio HDRI
-(`hdri.brown_photostudio_02`), renders 4 calibrated upholstery colorways across
-frames 1..4 on Cycles OptiX AgX, and saves both the individual PNGs and a 2x2
-JPEG contact sheet.
+(`hdri.brown_photostudio_02`), replaces camera-visible background rays with a clean
+studio sweep + shadow-catcher floor, renders 4 calibrated linear-RGB upholstery
+finishes across frames 1..4 on Cycles OptiX AgX, and saves the PNGs (7.6 GPU-s, ~$0.003).
 
 Run:
     export SUNFIELD_API_KEY="sunfield_sk_..."
@@ -18,10 +18,10 @@ from pathlib import Path
 from sunfield import Sunfield
 
 SWATCHES = [
-    ("natural_linen", (0.76, 0.73, 0.67, 1.0)),
-    ("forest_velvet", (0.11, 0.24, 0.19, 1.0)),
-    ("cognac_tan", (0.42, 0.21, 0.10, 1.0)),
-    ("slate_boucle", (0.24, 0.27, 0.31, 1.0)),
+    ("natural_linen", (0.62, 0.57, 0.48, 1.0), 0.78),
+    ("deep_forest_velvet", (0.013, 0.055, 0.032, 1.0), 0.72),
+    ("cognac_saddle_leather", (0.195, 0.044, 0.013, 1.0), 0.34),
+    ("charcoal_slate_boucle", (0.037, 0.053, 0.078, 1.0), 0.84),
 ]
 
 OUT_DIR = Path("outputs/four_colorway_swatches")
@@ -44,39 +44,60 @@ def main() -> None:
                     "scene.cycles.device = 'GPU'",
                     "scene.cycles.use_denoising = True",
                     "scene.view_settings.view_transform = 'AgX'",
+                    "scene.view_settings.look = 'AgX - Medium High Contrast'",
                     "bpy.context.view_layer.update()",
                     "meshes = [o for o in scene.objects if o.type == 'MESH']",
                     "pts = [o.matrix_world @ Vector(c) for o in meshes for c in o.bound_box]",
                     "cmin = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))",
                     "cmax = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))",
                     "center = 0.5 * (cmin + cmax)",
-                    "diag = max((cmax - cmin).length, 0.5)",
-                    "bpy.ops.mesh.primitive_plane_add(size=diag * 10.0, location=(center.x, center.y, cmin.z - 0.001))",
-                    "fl = bpy.context.active_object; fl.name = 'StudioSweepFloor'",
-                    "fm = bpy.data.materials.new('StudioFloorMat'); fm.use_nodes = True",
-                    "fbsdf = fm.node_tree.nodes.get('Principled BSDF')",
-                    "fbsdf.inputs['Base Color'].default_value = (0.86, 0.85, 0.83, 1.0)",
-                    "fbsdf.inputs['Roughness'].default_value = 0.78",
-                    "fl.data.materials.append(fm)",
-                    "swatches = " + repr([c for _, c in SWATCHES]),
+                    "diag = max((cmax - cmin).length, 0.2)",
+                    "if scene.world and scene.world.use_nodes:",
+                    "    wnt = scene.world.node_tree",
+                    "    wout = next((n for n in wnt.nodes if n.type == 'OUTPUT_WORLD'), None)",
+                    "    if wout and wout.inputs['Surface'].is_linked:",
+                    "        hdri_bg = wout.inputs['Surface'].links[0].from_socket",
+                    "        lp = wnt.nodes.new('ShaderNodeLightPath')",
+                    "        cam_bg = wnt.nodes.new('ShaderNodeBackground')",
+                    "        cam_bg.inputs[0].default_value = (0.76, 0.75, 0.73, 1.0)",
+                    "        cam_bg.inputs[1].default_value = 1.0",
+                    "        msh = wnt.nodes.new('ShaderNodeMixShader')",
+                    "        wnt.links.new(lp.outputs['Is Camera Ray'], msh.inputs['Fac'])",
+                    "        wnt.links.new(hdri_bg, msh.inputs[1])",
+                    "        wnt.links.new(cam_bg.outputs['Background'], msh.inputs[2])",
+                    "        wnt.links.new(msh.outputs['Shader'], wout.inputs['Surface'])",
+                    "bpy.ops.mesh.primitive_plane_add(size=diag * 12.0, location=(center.x, center.y, cmin.z - 0.001))",
+                    "fl = bpy.context.active_object; fl.name = 'StudioShadowFloor'; fl.is_shadow_catcher = True",
+                    "for name, loc, energy, sz in [('Key', (diag*1.7, -diag*1.7, diag*2.1), 160*diag*diag, diag*1.3), ('Rim', (-diag*1.9, diag*1.3, diag*1.7), 95*diag*diag, diag*1.5)]:",
+                    "    ld = bpy.data.lights.new(name, type='AREA'); ld.energy = energy; ld.size = sz",
+                    "    lo = bpy.data.objects.new(name, ld); lo.location = center + Vector(loc)",
+                    "    lo.rotation_euler = (center - lo.location).to_track_quat('-Z', 'Y').to_euler()",
+                    "    scene.collection.objects.link(lo)",
+                    "swatches = " + repr([(c, r) for _, c, r in SWATCHES]),
                     "mats = []",
                     "for o in meshes:",
                     "    for m in o.data.materials:",
                     "        if m and m.use_nodes and m not in mats: mats.append(m)",
-                    "if mats:",
-                    "    nt = mats[0].node_tree",
+                    "pri = ('pillow', 'cushion', 'fabric', 'upholster', 'seat', 'sofa', 'cloth', 'leather', 'body', 'shell')",
+                    "hero = next((m for m in mats if any(w in m.name.lower() for w in pri)), mats[0] if mats else None)",
+                    "if hero:",
+                    "    nt = hero.node_tree",
                     "    bsdf = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)",
                     "    if bsdf:",
                     "        mix = nt.nodes.new('ShaderNodeMix')",
-                    "        mix.data_type = 'RGBA'; mix.blend_type = 'MULTIPLY'; mix.inputs['Factor'].default_value = 0.82",
+                    "        mix.data_type = 'RGBA'; mix.blend_type = 'MIX'; mix.inputs['Factor'].default_value = 0.90",
                     "        bc = bsdf.inputs['Base Color']",
                     "        if bc.is_linked: nt.links.new(bc.links[0].from_socket, mix.inputs['A'])",
                     "        else: mix.inputs['A'].default_value = tuple(bc.default_value)",
                     "        nt.links.new(mix.outputs['Result'], bc)",
-                    "        for idx, col in enumerate(swatches, 1):",
+                    "        r_inp = bsdf.inputs['Roughness']",
+                    "        for lnk in list(r_inp.links): nt.links.remove(lnk)",
+                    "        for idx, (col, rgh) in enumerate(swatches, 1):",
                     "            mix.inputs['B'].default_value = col",
                     "            mix.inputs['B'].keyframe_insert(data_path='default_value', frame=idx)",
-                    "cd = bpy.data.cameras.new('StudioCam'); cd.lens = 52.0",
+                    "            r_inp.default_value = rgh",
+                    "            r_inp.keyframe_insert(data_path='default_value', frame=idx)",
+                    "cd = bpy.data.cameras.new('StudioCam'); cd.lens = 55.0",
                     "co = bpy.data.objects.new('StudioCam', cd); scene.collection.objects.link(co); scene.camera = co",
                     "az = math.radians(-62.0); rad = diag * 1.55",
                     "co.location = Vector((center.x + rad * math.cos(az), center.y + rad * math.sin(az), center.z + diag * 0.22))",
