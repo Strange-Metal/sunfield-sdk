@@ -1,0 +1,43 @@
+{
+  "name": "Tobacco Walnut & Aged Brass Studio Desk",
+  "units": "mm",
+  "material": {
+    "species": "European Walnut (oiled matte)",
+    "elastic_modulus_mpa": 11500.0,
+    "density_kg_m3": 640.0,
+    "hardware_finish": "Unlacquered aged brass"
+  },
+  "dimensions_mm": {
+    "width": 1800,
+    "depth": 800,
+    "height": 750,
+    "top_thickness": 32,
+    "apron_height": 62,
+    "leg_inset_x": 110,
+    "leg_inset_y": 85,
+    "leg_diameter": 46,
+    "cable_trough_width": 1240,
+    "cable_trough_depth": 145,
+    "cable_trough_height": 115,
+    "drawer_width": 440,
+    "drawer_depth": 480,
+    "drawer_height": 54,
+    "drawer_slide_travel": 380
+  },
+  "user_setup_mm": {
+    "chair_seat_height": 470,
+    "chair_arm_top_height": 635,
+    "chair_width_between_arms": 640,
+    "knee_opening_required_width": 720,
+    "monitor_stand_depth": 220,
+    "monitor_weight_kg": 11.5,
+    "distributed_gear_weight_kg": 24.0,
+    "power_brick_max_height": 72
+  },
+  "required_margins_mm": {
+    "chair_arm_clearance": 15,
+    "knee_width_clearance": 60,
+    "cable_trough_headroom": 25,
+    "max_midspan_sag_ratio": 0.002
+  }
+}
