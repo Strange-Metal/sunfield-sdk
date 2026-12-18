@@ -23,10 +23,10 @@ from pathlib import Path
 from sunfield import Sunfield
 
 LIGHTING_PRESETS = [
-    ("01_studio_neutral", "hdri.brown_photostudio_02", 0.0, 1.0),
-    ("02_golden_sunrise", "hdri.spruit_sunrise", 35.0, 1.15),
-    ("03_overcast_daylight", "hdri.kloofendal_48d_partly_cloudy_puresky", 120.0, 0.95),
-    ("04_studio_rim_180", "hdri.brown_photostudio_02", 180.0, 1.10),
+    ("01_studio_neutral", "/opt/sunfield_assets/polyhaven/brown_photostudio_02/8k/exr/brown_photostudio_02_8k.exr", 0.0, 1.0),
+    ("02_golden_sunrise", "/opt/sunfield_assets/polyhaven/spruit_sunrise/8k/exr/spruit_sunrise_8k.exr", 35.0, 1.15),
+    ("03_overcast_daylight", "/opt/sunfield_assets/polyhaven/kloofendal_48d_partly_cloudy_puresky/8k/exr/kloofendal_48d_partly_cloudy_puresky_8k.exr", 120.0, 0.95),
+    ("04_studio_rim_180", "/opt/sunfield_assets/polyhaven/brown_photostudio_02/8k/exr/brown_photostudio_02_8k.exr", 180.0, 1.10),
 ]
 
 
@@ -43,9 +43,7 @@ def main() -> None:
     api_key = os.environ["SUNFIELD_API_KEY"]
 
     with Sunfield(api_key=api_key) as sf:
-        with sf.session("empty", label="relight-scanned-scene") as s:
-            hdri_ids = sorted({h for _, h, _, _ in LIGHTING_PRESETS})
-            stage_ids = list(hdri_ids)
+        with sf.sessions.create(preset="empty", label="relight-scanned-scene") as s:
             import_lines: list[str] = []
 
             if args.glb is not None:
@@ -56,16 +54,10 @@ def main() -> None:
                 else:
                     import_lines.append(f"bpy.ops.import_scene.gltf(filepath='files/{fname}')")
             else:
-                stage_ids.append("model.modern_arm_chair_01")
-
-            staged = s.stage_assets(stage_ids)
-            hdri_paths: dict[str, str] = {}
-            for item in staged.get("staged", []):
-                aid = item.get("asset_id") or item.get("id", "")
-                if aid.startswith("hdri.") and item.get("path"):
-                    hdri_paths[aid] = item["path"]
-                elif args.glb is None and aid == "model.modern_arm_chair_01" and item.get("bpy_snippet"):
-                    import_lines.append(item["bpy_snippet"])
+                staged = s.stage_assets(["model.modern_arm_chair_01"])
+                for item in staged.get("staged", []):
+                    if item.get("bpy_snippet"):
+                        import_lines.append(item["bpy_snippet"])
 
             setup = "\n".join(
                 [
@@ -103,11 +95,8 @@ def main() -> None:
 
             total_gpu_s = 0.0
             total_usd = 0.0
-            for slug, hdri_id, rot_deg, strength in LIGHTING_PRESETS:
-                hdri_path = hdri_paths.get(hdri_id)
-                if not hdri_path:
-                    raise RuntimeError(f"HDRI {hdri_id} was not staged")
-                relight = f"load_hdri({hdri_path!r}, strength={strength}, rotation_z_deg={rot_deg})"
+            for slug, hdri_path, rot_deg, strength in LIGHTING_PRESETS:
+                relight = f"load_hdri({hdri_path!r}, strength={strength}, rotation_z_deg={rot_deg}, sky_split=True)"
                 r_exec = s.exec(relight)
                 if r_exec.traceback:
                     raise RuntimeError(r_exec.traceback)
@@ -118,13 +107,13 @@ def main() -> None:
                     frames=[1],
                     max_cost_usd=0.25,
                 )
-                total_gpu_s += job.gpu_seconds
-                total_usd += job.cost_usd
+                total_gpu_s += job.actual_gpu_s
+                total_usd += job.actual_cost_usd
                 if job.artifacts:
-                    sf.download_artifact(job.artifacts[0].artifact_id, args.out / f"{slug}.png")
+                    (args.out / f"{slug}.png").write_bytes(sf.download_artifact(job.artifacts[0].artifact_id))
 
             if args.export_usdz:
-                s.export_scene(args.out / "relit_scene.usdz", format="usdz")
+                s.export(args.out / "relit_scene.usdz", format="usdz", target_engine="isaac")
 
             print(f"Saved {len(LIGHTING_PRESETS)} relit Cycles frames -> {args.out} ({total_gpu_s:.2f} GPU-s, ${total_usd:.5f})")
 
