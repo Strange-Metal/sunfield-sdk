@@ -30,7 +30,7 @@ OUT_DIR = Path("outputs/four_colorway_swatches")
 def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     with Sunfield(api_key=os.environ["SUNFIELD_API_KEY"]) as sf:
-        with sf.session("empty", label="four-colorway-swatches") as s:
+        with sf.sessions.create(preset="empty", label="four-colorway-swatches") as s:
             staged = s.stage_assets(["model.modern_arm_chair_01", "hdri.brown_photostudio_02"])
             snippets = [item["bpy_snippet"] for item in staged["staged"] if item.get("bpy_snippet")]
             setup = "\n".join(
@@ -117,7 +117,8 @@ def main() -> None:
             )
             for idx, art in enumerate(job.artifacts):
                 slug = SWATCHES[idx][0] if idx < len(SWATCHES) else f"frame_{idx+1}"
-                sf.download_artifact(art.artifact_id, OUT_DIR / f"{slug}.png")
+                (OUT_DIR / f"{slug}.png").write_bytes(sf.download_artifact(art.artifact_id))
+            print(f"Rendered {len(job.artifacts)} swatches in {job.actual_gpu_s:.2f} GPU-s (${job.actual_cost_usd:.5f})")
             print(f"Rendered 4 colorways for ${job.cost_usd:.5f} ({job.gpu_seconds:.2f} GPU-s) -> {OUT_DIR}")
 
 
