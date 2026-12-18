@@ -352,14 +352,16 @@ def main() -> None:
         sf.download_job_video(orbit.job_id, mp4_path, fps=16, crf=18)
         print(f"Saved {mp4_path} ({orbit.actual_gpu_s:.2f} GPU-s, ${orbit.actual_cost_usd:.5f})")
 
-        # 2. Render crisp 128-spp first & last endpoint anchors for Two-Anchor (FLF2V + Depth) video
+        # 2. Render crisp 128-spp start/mid/end anchors for Three-Anchor (F0 + F40 + F80 + Depth) video
+        mid_frame = 1 + (args.frames - 1) // 2
+        anchor_frames = sorted({1, mid_frame, args.frames})
         anchors = s.render_frames(
-            frames=[1, args.frames],
+            frames=anchor_frames,
             engine="cycles",
             samples=128,
             resolution=(1280, 720),
             compile_video=False,
-            max_cost_usd=0.30,
+            max_cost_usd=0.35,
         )
         anchors = sf.wait_for_job(anchors.job_id)
         if not anchors.ok:
