@@ -6,6 +6,12 @@
 
 Sunfield ([sunfield.dev](https://sunfield.dev)) runs warm, isolated headless **Blender 5.2.5 LTS** GPU sandboxes over **Streamable HTTP Remote MCP** (`https://sunfield.dev/mcp`, OAuth 2.1, **18 tools**) and a typed **Python SDK**: `2.4 ms` stateful `bpy` execution, sub-second crash recovery, multi-view EEVEE/Cycles AOV + `BVHTree` collision + `reference_image` SSIM/Edge-IoU inspection, `solve_camera_pnp` & `clean_ai_mesh`, 149 CC0 Poly Haven assets, non-destructive `.blend`/`.glb`/Unreal `.fbx`/Isaac Sim `.usdz` export, and metered Cycles OptiX rendering behind hard `max_cost_usd` caps.
 
+![60-Second Sutro Baths 1896 Reconstruction: Headless Blender 5.2 Cycles vs. Open-Weights Wan 2.1 VACE 14B](assets/sutro-60s-cinema-og.jpg)
+*Full 60-second 1080p 24 fps architectural film ([full 12-shot breakdown](https://sunfield.dev/blog/sutro-baths-60-second-3d-to-real-cinema), [flicker-free depth workflow guide](https://sunfield.dev/blog/blender-depth-pass-to-wan-vace-workflow-guide), [`examples/three_anchor_video_conditioning.py`](examples/three_anchor_video_conditioning.py)): 12 camera-choreographed Blender 5.2.5 LTS Cycles shots (`$3.79`) + open-weights Apache-2.0 Wan 2.1 VACE 14B (`$2.49`) = **`$6.28` single-pass GPU compute**, **`88.9/100` mean blind camera parallax** ([try 1 shot free or book a `$19` pilot](https://sunfield.dev/solutions/3d-to-real-video)).*
+
+![Flicker-Free 3D Depth Conditioning Pipeline: Cycles OptiX RGB, Global p1..p99 Depth, and Three-Anchor Wan 2.1 VACE 14B](assets/wan-vace-depth-guide-og.jpg)
+*50° furniture SKU orbit ([`examples/furniture_lifestyle_orbit.py`](examples/furniture_lifestyle_orbit.py)): Three-Anchor (`F0+F40+F80`) + global `p1..p99` 3D depth hits **`91/100` blind orbit accuracy** and **`83/100` overall** for **`$0.36` raw GPU compute**.*
+
 ![Midnight Rangefinder: Roasted Walnut Tungsten vs. Stateful Nordic Slate Concrete Edit in One Session](assets/midnight-rangefinder-pair.jpg)
 *60-second out-of-the-box quickstart ([`examples/midnight_rangefinder.py`](examples/midnight_rangefinder.py), [`/skill.md`](https://sunfield.dev/skill.md)): two `1280×1600 @ 96 spp` Cycles OptiX studio renders inside one persistent session (`130 ms` build + `80 ms` stateful relight, **43 s total, `$0.0155` billed**, zero local Blender install, zero uploaded files).*
 
