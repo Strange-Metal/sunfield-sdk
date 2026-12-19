@@ -3,7 +3,7 @@
   "name": "dev.sunfield/sunfield",
   "title": "Sunfield — Headless Blender 5.2 GPU Sandboxes, OpenUSD/FBX Export & Cycles OptiX",
   "description": "Headless Blender 5.2 GPU sandboxes: 18 MCP tools, AOV inspect, OpenUSD/FBX export & Cycles.",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "websiteUrl": "https://sunfield.dev",
   "repository": {
     "url": "https://github.com/Strange-Metal/sunfield-sdk",
@@ -19,7 +19,7 @@
     {
       "registryType": "pypi",
       "identifier": "sunfield-mcp",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "transport": {
         "type": "stdio"
       },

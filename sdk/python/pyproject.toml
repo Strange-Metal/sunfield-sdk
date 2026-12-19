@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sunfield"
-version = "0.1.3"
-description = "Official Python SDK for Sunfield — stateful headless Blender 5.2 sandboxes, OpenUSD/FBX export, and elastic Cycles OptiX GPU burst"
+version = "0.1.4"
+description = "Official Python SDK for Sunfield: stateful headless Blender 5.2.5 LTS GPU sandboxes, OpenUSD/FBX export, and metered Cycles OptiX rendering"
 readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "MIT"}
