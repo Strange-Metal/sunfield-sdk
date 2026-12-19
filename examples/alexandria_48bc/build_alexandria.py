@@ -289,27 +289,27 @@ def build_alexandria(load_hdri, load_pbr, load_blend):
     serpentine = variant(travertine, "Serpentine",
                          (0.095, 0.205, 0.165), 0.25)
 
-    # Tight warm honed Alexandrian travertine slabs with organic dust/wear roughness (NO harsh checkerboard!)
+    # Warm worn Alexandrian travertine slabs with strong matte/honed roughness breakup (zero plastic sheen!)
     tiles = []
     for i in range(6):
         m = variant(
             travertine, f"Travertine | cut {i:02d}",
-            (1.03 - 0.012*i, 0.99 - 0.013*i, 0.92 - 0.014*i),
+            (1.04 - 0.018*i, 0.98 - 0.019*i, 0.90 - 0.020*i),
             None,
         )
         tnt = m.node_tree
         tbs = principled(m)
         ttc = tnt.nodes.new("ShaderNodeTexCoord")
         tn = tnt.nodes.new("ShaderNodeTexNoise")
-        tn.inputs["Scale"].default_value = 0.35
-        tn.inputs["Detail"].default_value = 6.0
-        tn.inputs["Roughness"].default_value = 0.65
+        tn.inputs["Scale"].default_value = 0.42
+        tn.inputs["Detail"].default_value = 8.0
+        tn.inputs["Roughness"].default_value = 0.72
         tnt.links.new(ttc.outputs["Object"], tn.inputs["Vector"])
         tmap = tnt.nodes.new("ShaderNodeMapRange")
-        tmap.inputs["From Min"].default_value = 0.25
+        tmap.inputs["From Min"].default_value = 0.24
         tmap.inputs["From Max"].default_value = 0.78
-        tmap.inputs["To Min"].default_value = 0.25 + 0.022*i
-        tmap.inputs["To Max"].default_value = 0.50 + 0.022*i
+        tmap.inputs["To Min"].default_value = 0.34 + 0.028*i
+        tmap.inputs["To Max"].default_value = 0.62 + 0.025*i
         tnt.links.new(tn.outputs["Fac"], tmap.inputs["Value"])
         rsock = tbs.inputs["Roughness"]
         for edge in list(rsock.links):
@@ -492,14 +492,19 @@ def build_alexandria(load_hdri, load_pbr, load_blend):
     fz_map.inputs["To Min"].default_value = 1.0
     fz_map.inputs["To Max"].default_value = 0.0
     fnt.links.new(fsep.outputs["Z"], fz_map.inputs["Value"])
-    # 3D stretched turbulent flame noise
+    # Crisp multi-tongue turbulent volumetric flame (replaces soft teardrop glow with sharp licking fire tongues)
     fmapping = fnt.nodes.new("ShaderNodeMapping")
-    fmapping.inputs["Scale"].default_value = (4.2, 4.2, 1.5)
+    fmapping.inputs["Scale"].default_value = (5.8, 5.8, 1.8)
+    fmapping.inputs["Location"].default_value = (0.0, 0.0, 0.0)
+    fmapping.inputs["Location"].keyframe_insert(data_path="default_value", index=2, frame=1)
+    fmapping.inputs["Location"].default_value = (0.0, 0.0, -7.2)
+    fmapping.inputs["Location"].keyframe_insert(data_path="default_value", index=2, frame=240)
+    fmapping.inputs["Location"].default_value = (0.0, 0.0, 0.0)
     fnt.links.new(ftc.outputs["Generated"], fmapping.inputs["Vector"])
     fnoise = fnt.nodes.new("ShaderNodeTexNoise")
-    fnoise.inputs["Scale"].default_value = 2.4
-    fnoise.inputs["Detail"].default_value = 6.0
-    fnoise.inputs["Roughness"].default_value = 0.62
+    fnoise.inputs["Scale"].default_value = 3.2
+    fnoise.inputs["Detail"].default_value = 8.0
+    fnoise.inputs["Roughness"].default_value = 0.68
     fnt.links.new(fmapping.outputs["Vector"], fnoise.inputs["Vector"])
     # Combine radial * vertical * noise -> fire mask
     fm1 = fnt.nodes.new("ShaderNodeMath"); fm1.operation = 'MULTIPLY'
@@ -508,16 +513,16 @@ def build_alexandria(load_hdri, load_pbr, load_blend):
     fnt.links.new(fm1.outputs[0], fm2.inputs[0]); fnt.links.new(fnoise.outputs["Fac"], fm2.inputs[1])
     fthr = fnt.nodes.new("ShaderNodeMapRange")
     fthr.clamp = True
-    fthr.inputs["From Min"].default_value = 0.18
+    fthr.inputs["From Min"].default_value = 0.28
     fthr.inputs["From Max"].default_value = 0.56
     fthr.inputs["To Min"].default_value = 0.0
     fthr.inputs["To Max"].default_value = 1.0
     fnt.links.new(fm2.outputs[0], fthr.inputs["Value"])
-    # Drive Blackbody Intensity (glowing orange-gold flame tongues) & subtle smoke density
-    f_bb = fnt.nodes.new("ShaderNodeMath"); f_bb.operation = 'MULTIPLY'; f_bb.inputs[1].default_value = 18.0
+    # Drive Blackbody Intensity (incandescent golden-white flame tongues) & crisp density
+    f_bb = fnt.nodes.new("ShaderNodeMath"); f_bb.operation = 'MULTIPLY'; f_bb.inputs[1].default_value = 28.0
     fnt.links.new(fthr.outputs["Result"], f_bb.inputs[0])
     fnt.links.new(f_bb.outputs[0], fvol.inputs["Blackbody Intensity"])
-    f_den = fnt.nodes.new("ShaderNodeMath"); f_den.operation = 'MULTIPLY'; f_den.inputs[1].default_value = 0.85
+    f_den = fnt.nodes.new("ShaderNodeMath"); f_den.operation = 'MULTIPLY'; f_den.inputs[1].default_value = 1.15
     fnt.links.new(fthr.outputs["Result"], f_den.inputs[0])
     fnt.links.new(f_den.outputs[0], fvol.inputs["Density"])
     fnt.links.new(fvol.outputs["Volume"], fout.inputs["Volume"])
@@ -855,37 +860,20 @@ def build_alexandria(load_hdri, load_pbr, load_blend):
             (1.27*r,neck+0.79*ch)
         ], marble, 80)
 
-        # Two staggered crowns of smooth sculpted curling Corinthian acanthus leaves.
-        for tier in range(2):
-            for i in range(10):
-                a = tau*(i+0.5*tier)/10
-                radial = Vector((cos(a),sin(a),0))
-                tangent = Vector((-sin(a),cos(a),0))
-                verts, faces = [], []
-
-                for j in range(12):
-                    t = j/11
-                    z = neck + ch*(0.05 + 0.24*tier + 0.46*t - 0.04*t**3)
-                    # Crisp fluted classical acanthus frond flaring gently outward into carved overhanging tip (NO egg pebbles!)
-                    rr = r*(0.92 + 0.08*tier + 0.16*t**1.6 + (0.08*(t-0.75)/0.25 if t > 0.75 else 0.0))
-                    width = r*0.21*(0.60 + 0.40*sin(pi*t))
-                    for k in range(7):
-                        u = (k-3)/3.0
-                        # Sharp central midrib + carved lateral flute veins
-                        midrib = 0.048*r*max(0.0, 1.0 - abs(u)*2.2)
-                        serr = 0.014*r*sin(t*pi*5.0)*abs(u)
-                        verts.append(
-                            radial*(rr + midrib - 0.025*r*u*u + serr)
-                            + tangent*(u*width)
-                            + Z*(z - 0.032*ch*(t**2 if t > 0.75 else 0.0) - 0.018*ch*abs(u))
-                        )
-
-                for j in range(11):
-                    for k in range(6):
-                        p = 7*j+k
-                        faces.append((p,p+1,p+8,p+7))
-
-                ornaments.add(verts, faces, marble, True)
+        # Clean sculpted classical Alexandrian bell & double-echinus capital (replaces intersecting 0-thickness leaf ribbons)
+        ornaments.lathe((0, 0, neck), [
+            (0.95*r, 0.0), (1.03*r, 0.06*ch), (0.97*r, 0.12*ch),
+            (1.06*r, 0.30*ch), (1.14*r, 0.50*ch), (1.24*r, 0.68*ch), (1.29*r, 0.79*ch)
+        ], marble, 96)
+        ornaments.ring((0, 0, neck + 0.08*ch), 1.02*r, 0.038*r, marble, n=64)
+        ornaments.ring((0, 0, neck + 0.36*ch), 1.09*r, 0.042*r, marble, n=64)
+        ornaments.ring((0, 0, neck + 0.62*ch), 1.21*r, 0.046*r, marble, n=64)
+        # Subtle carved vertical relief flutes around the capital bell (solid closed geometry, zero holes!)
+        for i in range(16):
+            a = tau * i / 16
+            p0 = Vector((cos(a)*0.98*r, sin(a)*0.98*r, neck + 0.12*ch))
+            p1 = Vector((cos(a)*1.23*r, sin(a)*1.23*r, neck + 0.66*ch))
+            ornaments.rod(p0, p1, 0.055*r, marble, 10)
 
         for i in range(4):
             a = pi/4+i*pi/2
@@ -1058,7 +1046,36 @@ def build_alexandria(load_hdri, load_pbr, load_blend):
     for y in (-21.125,21.125):
         walls.box((13.75,y,12.65),(0.5,1.75,6.3),plaster)
 
-    arch_wall(walls,(0,22),28,8.4,5.65,15.8,0.65,stone)
+    # Monumental carved ashlar limestone courses for the grand seaward archway wall (gives real masonry relief in dark framing walls!)
+    arch_ashlar = variant(stone, "Grand Archway Ashlar Limestone", (1.04, 0.99, 0.92), 0.74)
+    ant = arch_ashlar.node_tree
+    abs_n = principled(arch_ashlar)
+    atc = ant.nodes.new("ShaderNodeTexCoord")
+    abrick = ant.nodes.new("ShaderNodeTexBrick")
+    abrick.inputs["Scale"].default_value = 0.85
+    abrick.inputs["Mortar Size"].default_value = 0.014
+    abrick.inputs["Mortar Smooth"].default_value = 0.25
+    abrick.inputs["Color1"].default_value = (1.0, 0.98, 0.94, 1.0)
+    abrick.inputs["Color2"].default_value = (0.86, 0.83, 0.78, 1.0)
+    abrick.inputs["Mortar"].default_value = (0.34, 0.30, 0.25, 1.0)
+    ant.links.new(atc.outputs["Object"], abrick.inputs["Vector"])
+    if abs_n.inputs["Base Color"].is_linked:
+        orig_bc = abs_n.inputs["Base Color"].links[0].from_socket
+        amix = ant.nodes.new("ShaderNodeMix"); amix.data_type = 'RGBA'; amix.blend_type = 'MULTIPLY'
+        amix.inputs[0].default_value = 0.55
+        ant.links.new(orig_bc, amix.inputs[6])
+        ant.links.new(abrick.outputs["Color"], amix.inputs[7])
+        ant.links.new(amix.outputs[2], abs_n.inputs["Base Color"])
+    abump = ant.nodes.new("ShaderNodeBump")
+    abump.inputs["Strength"].default_value = 0.34
+    abump.inputs["Distance"].default_value = 0.04
+    ant.links.new(abrick.outputs["Fac"], abump.inputs["Height"])
+    if abs_n.inputs["Normal"].is_linked:
+        orig_n = abs_n.inputs["Normal"].links[0].from_socket
+        ant.links.new(orig_n, abump.inputs["Normal"])
+    ant.links.new(abump.outputs["Normal"], abs_n.inputs["Normal"])
+
+    arch_wall(walls,(0,22),28,8.4,5.65,15.8,0.65,arch_ashlar)
 
     # Carved radial stone voussoirs and projecting keystone framing the Great North Arch.
     v_count = 23
@@ -1310,17 +1327,19 @@ def build_alexandria(load_hdri, load_pbr, load_blend):
 
     dais.finish("Two-step compass dais",rotunda)
 
+    # Clean stepped cast-bronze & honed marble neoclassical pedestal (eliminates concave flute shadow-terminator artifacts)
     pedestal=Batch()
     pedestal.lathe((0,4,0.36),[
-        (0.64,0),(0.64,0.08),(0.59,0.13),
-        (0.50,0.18),(0.48,0.22)
-    ],marble,72)
-    pedestal.lathe((0,4,0.58),[
-        (0.45,0),(0.38,0.28),(0.37,0.51)
-    ],marble,112,flute=16,depth=0.024)
-    pedestal.lathe((0,4,1.09),[
-        (0.40,0),(0.49,0.055),(0.52,0.105),(0.52,0.15)
-    ],bronze,72)
+        (0.66,0.0),(0.66,0.07),(0.61,0.11),(0.55,0.15),(0.53,0.19)
+    ],bronze,96)
+    pedestal.lathe((0,4,0.55),[
+        (0.49,0.0),(0.45,0.04),(0.41,0.28),(0.40,0.48),(0.44,0.52)
+    ],marble,96)
+    pedestal.ring((0,4,0.555),0.495,0.022,gold,n=96)
+    pedestal.ring((0,4,1.065),0.445,0.020,gold,n=96)
+    pedestal.lathe((0,4,1.07),[
+        (0.42,0.0),(0.50,0.055),(0.54,0.11),(0.54,0.16)
+    ],bronze,96)
     pedestal.finish("Astrolabe pedestal",rotunda)
 
     arm=Batch()
@@ -1339,18 +1358,16 @@ def build_alexandria(load_hdri, load_pbr, load_blend):
         arm.ring(center+polar*sign*0.645,
                  0.49,0.013,bronze,polar,80,8)
 
+    # Aged dark hammered cast-bronze Ptolemaic celestial sphere with restrained equatorial & meridian bands
     arm.rod(center-polar*1.04,center+polar*1.04,0.025,gold,18)
-    arm.sphere(center,0.292,verdigris,56,32)
-
-    for i in range(6):
-        a=pi*i/6
-        arm.ring(center,0.294,0.0035,gold,
-                 (cos(a),sin(a),0),64,5)
-
-    for i in range(-3,4):
-        h=i*0.069
-        arm.ring(center+Z*h,sqrt(0.294**2-h**2),
-                 0.0035,gold,Z,48,5)
+    arm.sphere(center,0.285,bronze,64,36)
+    arm.ring(center,0.290,0.008,gold,polar,72,8)
+    arm.ring(center,0.290,0.006,gold,ecliptic,72,8)
+    # Cast bronze pivot collars at pole & cardinal intersections so rings join mechanically
+    for sgn in (-1, 1):
+        arm.sphere(center + polar * sgn * 1.01, 0.048, gold, 18, 12)
+        arm.sphere(center + polar * sgn * 0.30, 0.036, gold, 16, 10)
+        arm.sphere(center + X * sgn * 0.99, 0.042, gold, 16, 10)
 
     rotation=Z.rotation_difference(ecliptic)
     for i in range(180):
@@ -1905,11 +1922,11 @@ def build_alexandria(load_hdri, load_pbr, load_blend):
         arm_spot.visible_volume_scatter = False
     aim(arm_spot, (0.0, 4.0, 1.35))
 
-    # Restrained warm-daylight bounce in scroll aisles (sculpts real cubby depth instead of flat orange wallpaper!)
+    # Restrained warm-daylight bounce in scroll aisles (sculpts real cubby depth and lifts right-wing shadows)
     for s_aisle in (-1, 1):
         for y_aisle in (-11.0, -3.5, 4.0, 11.5):
             al = light(f"Scroll aisle warm wash {s_aisle}_{y_aisle}", 'AREA',
-                       (s_aisle * 8.15, y_aisle, 5.45), (1.0, 0.86, 0.68), 58.0, 3.8)
+                       (s_aisle * 8.15, y_aisle, 5.45), (1.0, 0.88, 0.72), 92.0, 3.8)
             al.data.shape = 'RECTANGLE'
             al.data.size = 5.2
             al.data.size_y = 1.4
@@ -1969,24 +1986,7 @@ def build_alexandria(load_hdri, load_pbr, load_blend):
             previous=p
     b.finish("Pointed-toe transport amphora",amphora)
 
-    # Asymmetric harbor cargo tucked cleanly back by the portico column plinths (ZERO Frame 4 bottom-right photobomb!)
-    cargo = Batch()
-    cargo.box((-5.6, 24.4, 0.34), (1.75, 0.58, 0.06), cedar)
-    for lx in (-6.38, -4.82):
-        for ly in (24.18, 24.62):
-            cargo.box((lx, ly, 0.17), (0.07, 0.07, 0.34), cedar)
-    cargo.ring((-4.35, 25.1, 0.06), 0.32, 0.052, papers[3], Z, 32, 10)
-    cargo.ring((-4.35, 25.1, 0.14), 0.26, 0.048, papers[3], Z, 32, 10)
-    cargo.finish("Quayside amphora rack and coiled rope", harbor, bevel=0.012)
-
-    for ax, ay, az, rot_x, rot_y, rot_z, sc in [
-        (-6.05, 24.4, 0.08, 0.06, -0.05, 0.4, 0.96),
-        (-5.58, 24.42, 0.06, -0.04, 0.07, 1.9, 1.05),
-        (-5.10, 24.38, 0.09, 0.05, 0.04, 3.1, 0.88),
-        (-6.18, 25.9, 0.16, 0.38, 0.18, 0.8, 0.94),
-    ]:
-        inst = instance("Terracotta cargo", amphora, (ax, ay, az), harbor, rot_z, sc)
-        inst.rotation_euler = (rot_x, rot_y, rot_z)
+    # Keep the seaward portico terrace purely architectural (marble colonnades + travertine + long shadows)
 
     # ---------------------------------------------------------------
     # True 4.8-km Displaced Mediterranean Sea (deep sapphire-navy waves + golden sun glints + shoreline surf!)
@@ -2006,8 +2006,13 @@ def build_alexandria(load_hdri, load_pbr, load_blend):
 
     tc=nt.nodes.new("ShaderNodeTexCoord")
     w_map = nt.nodes.new("ShaderNodeMapping")
-    # Crisp horizontal Aegean wind-chop wave bands so harbor water sparkles with deep cobalt troughs & sunlit crests!
-    w_map.inputs["Scale"].default_value = (0.75, 3.6, 1.0)
+    # Crisp horizontal Aegean wind-chop wave bands animated smoothly across 240 frames (eliminates broad streaky bands)
+    w_map.inputs["Scale"].default_value = (1.65, 5.4, 1.0)
+    w_map.inputs["Location"].default_value = (0.0, 0.0, 0.0)
+    w_map.inputs["Location"].keyframe_insert(data_path="default_value", index=1, frame=1)
+    w_map.inputs["Location"].default_value = (0.0, -4.8, 0.0)
+    w_map.inputs["Location"].keyframe_insert(data_path="default_value", index=1, frame=240)
+    w_map.inputs["Location"].default_value = (0.0, 0.0, 0.0)
     nt.links.new(tc.outputs["Object"], w_map.inputs["Vector"])
 
     # Deep Aegean cobalt-navy in troughs, luminous Mediterranean teal on wave slopes
@@ -2027,9 +2032,9 @@ def build_alexandria(load_hdri, load_pbr, load_blend):
     nt.links.new(w_map.outputs["Vector"],n_swell.inputs["Vector"])
 
     n_chop=nt.nodes.new("ShaderNodeTexNoise")
-    n_chop.inputs["Scale"].default_value=3.2
-    n_chop.inputs["Detail"].default_value=9.0
-    n_chop.inputs["Roughness"].default_value=0.70
+    n_chop.inputs["Scale"].default_value=5.8
+    n_chop.inputs["Detail"].default_value=10.0
+    n_chop.inputs["Roughness"].default_value=0.72
     nt.links.new(w_map.outputs["Vector"],n_chop.inputs["Vector"])
 
     n_cap=nt.nodes.new("ShaderNodeTexNoise")
@@ -2059,11 +2064,23 @@ def build_alexandria(load_hdri, load_pbr, load_blend):
     nt.links.new(b1.outputs["Normal"],b2.inputs["Normal"])
 
     b3=nt.nodes.new("ShaderNodeBump")
-    b3.inputs["Distance"].default_value=0.14
-    b3.inputs["Strength"].default_value=0.62
+    b3.inputs["Distance"].default_value=0.16
+    b3.inputs["Strength"].default_value=0.72
     nt.links.new(n_cap.outputs["Fac"],b3.inputs["Height"])
     nt.links.new(b2.outputs["Normal"],b3.inputs["Normal"])
-    nt.links.new(b3.outputs["Normal"],bs.inputs["Normal"])
+
+    # 4th high-frequency wavelet ripple layer so distant lighthouse reflections break naturally across Mediterranean chop
+    n_rip=nt.nodes.new("ShaderNodeTexNoise")
+    n_rip.inputs["Scale"].default_value=24.0
+    n_rip.inputs["Detail"].default_value=6.0
+    n_rip.inputs["Roughness"].default_value=0.65
+    nt.links.new(w_map.outputs["Vector"],n_rip.inputs["Vector"])
+    b4=nt.nodes.new("ShaderNodeBump")
+    b4.inputs["Distance"].default_value=0.06
+    b4.inputs["Strength"].default_value=0.48
+    nt.links.new(n_rip.outputs["Fac"],b4.inputs["Height"])
+    nt.links.new(b3.outputs["Normal"],b4.inputs["Normal"])
+    nt.links.new(b4.outputs["Normal"],bs.inputs["Normal"])
 
     # Dark wet-stone tide-line material & white shoreline sea-foam material
     wet_stone = variant(rock, "Wet harbor tide stone", (0.28, 0.27, 0.25), 0.14)
@@ -2082,10 +2099,10 @@ def build_alexandria(load_hdri, load_pbr, load_blend):
         for i in range(nx_s + 1):
             ut = (i / nx_s) * 2.0 - 1.0
             px_s = ut * span_x
-            # Only long-wavelength gentle ocean swells in vertex Z (well below Nyquist limit so ZERO diamond faceting!)
+            # Broad rolling Aegean swells in vertex Z breaking up flat reflections organically
             att = max(0.15, 1.0 - max(0.0, py_s - 450.0) / 3600.0)
-            w1 = 0.16 * sin(0.065 * px_s + 0.095 * py_s + 0.8)
-            w2 = 0.11 * sin(-0.085 * px_s + 0.125 * py_s + 2.1)
+            w1 = 0.42 * sin(0.065 * px_s + 0.095 * py_s + 0.8)
+            w2 = 0.30 * sin(-0.085 * px_s + 0.125 * py_s + 2.1)
             pz_s = -2.28 + att * (w1 + w2)
             row.append(sea_bm.verts.new((px_s, py_s, pz_s)))
         sea_grid.append(row)
@@ -2143,17 +2160,14 @@ def build_alexandria(load_hdri, load_pbr, load_blend):
         o_r.data.materials.append(cliff_rock)
         return o_r
 
-    # Sculpted craggy Pharos Island reef (clean open Mediterranean sea framing on left & right — ZERO floating ocean trees!)
+    # Sculpted craggy Pharos Island reef (zero flat white polygon seam or straight concrete jetty bars!)
     make_rocky_headland("Pharos Island rocky reef", 0.0, 272.0, 52.0, 30.0, 3.8, seed_off=1.2)
 
-    # Fortified Hellenistic ashlar breakwater seawall & dark wet tide-line plinth ringing Pharos Island
+    # Fortified Hellenistic ashlar foundation plinth tucked cleanly inside the craggy rocky island footprint
     quay = Batch()
-    quay.box((0.0, 268.0, -1.75), (48.0, 35.0, 2.3), wet_stone)
-    quay.box((0.0, 268.0, -0.35), (46.0, 33.0, 1.6), marble)
-    # Stone Heptastadion breakwater quay extending west into harbor
-    quay.box((-38.0, 268.0, -1.65), (34.0, 9.0, 2.1), wet_stone)
-    quay.box((-38.0, 268.0, -0.45), (33.0, 8.2, 1.1), marble)
-    quay.finish("Pharos Harbor Breakwater Quay", harbor)
+    quay.box((0.0, 268.0, -1.75), (36.0, 26.0, 2.3), wet_stone)
+    quay.box((0.0, 268.0, -0.35), (34.0, 24.0, 1.6), marble)
+    quay.finish("Pharos Harbor Foundation Plinth", harbor)
 
     # Rich warm golden-ochre Alexandrian ashlar limestone for the Monumental Pharos (weathered coastal patina!)
     pharos_stone = material("Pharos ochre limestone", (0.72, 0.62, 0.46), 0.78)
@@ -2369,30 +2383,39 @@ def build_alexandria(load_hdri, load_pbr, load_blend):
             break
         except Exception:
             pass
-    scene.view_settings.exposure = 0.22
+    scene.view_settings.exposure = 0.34
 
-    # Physical zero-noise distance aerial perspective via Cycles Mist Pass (starts past terrace at 44m!)
+    # Cool azure Mediterranean sky-bounce fill streaming inward from the open seaward archway (separates cool stone shadows from warm amber braziers)
+    for sx_sky in (-3.2, 3.2):
+        sky_fill = light(f"Archway cool sky bounce {sx_sky}", 'AREA',
+                         (sx_sky, 21.5, 6.8), (0.58, 0.78, 1.0), 185.0, 4.5)
+        sky_fill.data.shape = 'RECTANGLE'
+        sky_fill.data.size = 6.0
+        sky_fill.data.size_y = 4.5
+        aim(sky_fill, (sx_sky * 1.4, 2.0, 3.2))
+
+    # Physical zero-noise distance aerial perspective via Cycles Mist Pass (light sunlit coastal haze, zero milky smog!)
     bpy.context.view_layer.use_pass_mist = True
     if scene.world:
         scene.world.mist_settings.use_mist = True
-        scene.world.mist_settings.start = 44.0
-        scene.world.mist_settings.depth = 420.0
+        scene.world.mist_settings.start = 48.0
+        scene.world.mist_settings.depth = 340.0
         scene.world.mist_settings.falloff = 'QUADRATIC'
 
     try:
         if "sunfield_kit" in globals():
             sunfield_kit.create_cinema_grade_compositor(
                 preset="neutral_film",
-                exposure=0.22,
+                exposure=0.31,
                 look="AgX - Medium High Contrast",
                 bloom_threshold=1.35,
-                bloom_mix=-0.84,
+                bloom_mix=-0.78,
                 anamorphic_streaks=False,
                 dispersion=0.0008,
-                vignette_strength=0.10,
+                vignette_strength=0.11,
                 grain=0.004,
             )
-            # Inject gentle sunlit Mediterranean aerial perspective mist ONLY on distant harbor/Pharos (>44m)!
+            # Restrained golden-blue Mediterranean aerial perspective haze on distant Pharos (>48m)
             ct = getattr(scene, "compositing_node_group", None) or scene.node_tree
             if ct is not None:
                 rl = next((n for n in ct.nodes if n.type == 'R_LAYERS'), None)
@@ -2400,12 +2423,12 @@ def build_alexandria(load_hdri, load_pbr, load_blend):
                     downstream_links = list(rl.outputs["Image"].links)
                     m_mul = ct.nodes.new("ShaderNodeMath")
                     m_mul.operation = 'MULTIPLY'
-                    m_mul.inputs[1].default_value = 0.24
+                    m_mul.inputs[1].default_value = 0.17
                     ct.links.new(rl.outputs["Mist"], m_mul.inputs[0])
                     m_mix = ct.nodes.new("ShaderNodeMix")
                     m_mix.data_type = 'RGBA'
                     m_mix.clamp_factor = True
-                    m_mix.inputs[7].default_value = (0.90, 0.84, 0.74, 1.0)
+                    m_mix.inputs[7].default_value = (0.84, 0.88, 0.94, 1.0)
                     ct.links.new(m_mul.outputs[0], m_mix.inputs[0])
                     ct.links.new(rl.outputs["Image"], m_mix.inputs[6])
                     for lk in downstream_links:
@@ -2442,12 +2465,13 @@ def build_alexandria(load_hdri, load_pbr, load_blend):
         scene.render.fps = 24
         scene.frame_start = 1
         scene.frame_end = 240
+        # V5 Flagship Chiaroscuro Steadicam + strictly monotonic yaw curve (zero overshoot!) + f/1.8 optical rack focus
         fly_keys = [
-            (1,   (-2.52, -5.48, 1.58), (-3.70, -3.55, 0.99), 50.0, 2.8, (-3.82, -3.55, 0.98)),
-            (48,  (-1.85, -9.60, 2.20), (-1.10,  0.80, 2.35), 38.0, 4.0, ( 0.00,  4.00, 2.10)),
-            (108, ( 0.00, -14.6, 2.55), ( 0.00,  6.50, 4.05), 28.0, 5.6, ( 0.00,  4.00, 2.32)),
-            (174, (-2.65, -7.80, 4.85), ( 0.45,  4.40, 2.30), 30.0, 5.6, ( 0.00,  4.00, 2.25)),
-            (240, (-5.05, -8.80, 8.20), ( 1.25,  6.20, 2.20), 30.0, 5.6, ( 0.00,  4.00, 2.32)),
+            (1,   (-2.62, -5.58, 1.56), (-3.68, -3.55, 1.00), 46.0, 1.8, (-3.75, -3.55, 0.98)),
+            (66,  (-2.44, -3.90, 1.94), (-1.45,  1.80, 1.95), 38.0, 2.0, (-0.30,  3.60, 2.18)),
+            (132, (-2.22, -0.85, 2.34), (-0.42, 12.00, 3.05), 32.0, 1.8, ( 0.00,  4.00, 2.32)),
+            (190, (-1.82,  2.15, 2.50), (-0.08, 42.00, 4.80), 32.0, 1.8, ( 0.00, 268.0, 22.0)),
+            (240, (-0.85,  6.15, 2.55), ( 0.00,115.00, 6.80), 32.0, 2.2, ( 0.00, 268.0, 22.0)),
         ]
         # Smooth Hermite/Catmull-Rom spline sampling per frame so orientation & focus never flip or jerk!
         def _catmull(p0, p1, p2, p3, u):
