@@ -1,4 +1,6 @@
 # `sunfield-mcp` — Official Sunfield MCP Server
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-strange-metal-sunfield-sdk-fdeaaa9a/badge.svg)](https://www.tensorblock.co/mcp/servers/github-strange-metal-sunfield-sdk-fdeaaa9a)
+
 
 [![Sunfield — Headless Blender GPU Sandboxes & Cycles OptiX Rendering MCP connector – tool definition quality and endpoint health on Glama](https://glama.ai/mcp/connectors/dev.sunfield/sunfield/badges/score.svg)](https://glama.ai/mcp/connectors/dev.sunfield/sunfield)
 
