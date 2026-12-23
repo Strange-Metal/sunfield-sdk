@@ -1,4 +1,4 @@
-# Sunfield MCP Server Installation Guide (`llms-installation.md`)
+# Sunfield MCP Server Installation Guide (`llms-install.md`)
 
 Sunfield provides hosted headless Blender 5.2.5 LTS GPU sandboxes with 19 Remote MCP tools over Streamable HTTP (`https://sunfield.dev/mcp`), persistent OptiX BVH caching, 225 zero-copy CC0 Poly Haven assets, and active GPU-second billing (`$0.72/hr` interactive, `$1.08/hr` Cycles Standard, `$0.00` idle, `$1.00` cardless starter credit).
 

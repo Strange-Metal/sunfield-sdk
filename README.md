@@ -45,7 +45,7 @@ OAuth 2.1 runs automatically in your browser and exposes all 19 MCP tools.
 }
 ```
 
-See all 10 client configs at [sunfield.dev/mcp-server](https://sunfield.dev/mcp-server) or [`llms-installation.md`](llms-installation.md).
+See all 10 client configs at [sunfield.dev/mcp-server](https://sunfield.dev/mcp-server) or [`llms-install.md`](llms-install.md).
 
 ### Local STDIO bridge
 
