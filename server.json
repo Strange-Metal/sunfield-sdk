@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "dev.sunfield/sunfield",
   "title": "Sunfield — Headless Blender 5.2 GPU Sandboxes, OpenUSD/FBX Export & Cycles OptiX",
-  "description": "Headless Blender 5.2 GPU sandboxes: 18 MCP tools, AOV inspect, OpenUSD/FBX export & Cycles.",
+  "description": "Headless Blender 5.2 GPU sandboxes: 19 MCP tools, AOV inspect, OpenUSD/FBX export & Cycles.",
   "version": "0.1.4",
   "websiteUrl": "https://sunfield.dev",
   "repository": {

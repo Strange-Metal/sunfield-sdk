@@ -12,10 +12,18 @@ Hosted headless Blender 5.2 GPU sandboxes over Streamable HTTP MCP and Python.
 
 - Persistent isolated Blender 5.2.5 LTS workers on RTX GPUs (zero outbound network, sub-second crash rollback).
 - Stateful `bpy` execution (2.4 ms warm RTT) and multi-view EEVEE inspection with depth, normals, and `BVHTree` collision checks.
-- Scene branching (`fork()`), 149 cached CC0 Poly Haven assets, and `.blend`, `.glb`, Unreal `.fbx`, and Isaac Sim `.usdz` export.
-- Metered Cycles OptiX rendering behind hard `max_cost_usd` caps ($0.00040/GPU-s). New accounts include $1.00 in free credits.
+- Scene branching (`fork()`), 225 pre-mounted CC0 Poly Haven assets, and `.blend`, `.glb`, Unreal `.fbx`, and Isaac Sim `.usdz` export.
+- Active GPU-second metering behind hard `max_cost_usd` caps ($0.72/hr interactive, $1.08/hr Cycles Standard, $0.00 idle). New accounts include $1.00 in free credits.
 
 ## Remote MCP
+
+### 1-Paste Agent Quickstart
+
+Paste into Claude Code, Codex, Cursor, Antigravity (agy), OpenCode, VS Code, Zed, Cline, Pi, or ChatGPT:
+
+```text
+Read and follow https://sunfield.dev/quickstart.txt to connect Sunfield Cloud Blender and verify a test render.
+```
 
 ### Claude Code
 
@@ -23,9 +31,9 @@ Hosted headless Blender 5.2 GPU sandboxes over Streamable HTTP MCP and Python.
 claude mcp add --transport http sunfield https://sunfield.dev/mcp
 ```
 
-OAuth 2.1 runs automatically in your browser and exposes all 18 MCP tools.
+OAuth 2.1 runs automatically in your browser and exposes all 19 MCP tools.
 
-### Cursor, Windsurf, VS Code
+### Cursor, Antigravity (agy), VS Code, Zed, OpenCode, Codex
 
 ```json
 {
@@ -36,6 +44,8 @@ OAuth 2.1 runs automatically in your browser and exposes all 18 MCP tools.
   }
 }
 ```
+
+See all 10 client configs at [sunfield.dev/mcp-server](https://sunfield.dev/mcp-server) or [`llms-installation.md`](llms-installation.md).
 
 ### Local STDIO bridge
 
@@ -98,7 +108,7 @@ uv run --with sunfield python -m sunfieldbench --run --out results.json
 
 ## Links
 
-- Site & docs: [sunfield.dev](https://sunfield.dev) · [Interactive demo](https://sunfield.dev/play) · [Pricing](https://sunfield.dev/pricing) · [Blog](https://sunfield.dev/blog) · [MCP reference](https://sunfield.dev/mcp-server) · [`skill.md`](https://sunfield.dev/skill.md)
+- Site & docs: [sunfield.dev](https://sunfield.dev) · [Interactive demo](https://sunfield.dev/play) · [Pricing](https://sunfield.dev/pricing) · [Compare](https://sunfield.dev/compare) · [Blog](https://sunfield.dev/blog) · [MCP reference](https://sunfield.dev/mcp-server) · [`quickstart.txt`](https://sunfield.dev/quickstart.txt) · [`skill.md`](https://sunfield.dev/skill.md)
 
 ## License
 
