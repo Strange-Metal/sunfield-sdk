@@ -1,5 +1,7 @@
 # Sunfield
 
+English | [简体中文](README.zh-CN.md)
+
 Hosted headless Blender 5.2 GPU sandboxes over Streamable HTTP MCP and Python.
 
 [![Strange-Metal/sunfield-sdk MCP server](https://glama.ai/mcp/servers/Strange-Metal/sunfield-sdk/badges/score.svg)](https://glama.ai/mcp/servers/Strange-Metal/sunfield-sdk)
