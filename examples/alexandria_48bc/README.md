@@ -5,7 +5,8 @@
 A procedural Blender 5.2.5 LTS scene of the **Great Library of Alexandria (48 BC)** — 19,263 papyrus scrolls, two-tier Corinthian colonnade, carved timber scholar desks with terracotta oil lamps, a bronze armillary sphere casting real shadows across an inlaid marble compass floor, and the Pharos Lighthouse across the Mediterranean — rendered 100% in **pure Cycles OptiX** with zero AI video post-processing.
 
 - **Interactive Three.js walkthrough + embedded 1080p24 Cycles video:** [https://sunfield.dev/alexandria](https://sunfield.dev/alexandria)
-- **Measured compute receipt (`rnd_3268f6e17c154a`):** `240` frames (`1920×1080 @ 24fps`, `48 spp`, `AgX`, OpenImageDenoise `RGB_ALBEDO_NORMAL`) on a hosted RTX 3090 in **`3,272.2 GPU-s` (`$1.3089` billed)** (~`13.3 GPU-s/frame` after BVH warmup).
+- **Self-contained CC0 `.blend` (all 80 textures & sky HDRI packed, `122 MB`):** [https://sunfield.dev/alexandria/alexandria_48bc.blend](https://sunfield.dev/alexandria/alexandria_48bc.blend)
+- **Measured compute receipt (`rnd_3268f6e17c154a`):** `240` frames (`1920×1080 @ 24fps`, `48 spp`, `AgX`, OpenImageDenoise `RGB_ALBEDO_NORMAL`) on a hosted RTX 3090 in **`3,272.2 GPU-s` (`$0.98` at current Standard rate; originally billed `$1.3089`)** (~`13.3 GPU-s/frame` after BVH warmup).
 
 ## Key Engineering Lessons Baked Into `build_alexandria.py`
 
@@ -24,7 +25,7 @@ export SUNFIELD_API_KEY="sunfield_sk_..."
 uv run --with sunfield python examples/alexandria_48bc/render_flythrough.py \
   --mode preview5 --res 1280 720 --samples 48 --max-cost 0.50
 
-# 2. Full 10-second 240-frame 1080p24 Pure Cycles Master MP4 (~$1.31)
+# 2. Full 10-second 240-frame 1080p24 Pure Cycles Master MP4 (~$0.98 at current Standard rate)
 uv run --with sunfield python examples/alexandria_48bc/render_flythrough.py \
   --mode full240 --res 1920 1080 --samples 48 --max-cost 2.50
 ```
