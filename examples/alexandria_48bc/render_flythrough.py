@@ -2,7 +2,7 @@
 """Render the Great Library of Alexandria (48 BC) in Pure Blender 5.2.5 LTS Cycles OptiX on Sunfield.
 
 Usage:
-    export SUNFIELD_API_KEY="sf_..."
+    export SUNFIELD_API_KEY="sunfield_sk_..."
     uv run --with sunfield python examples/alexandria_48bc/render_flythrough.py --mode preview5
     uv run --with sunfield python examples/alexandria_48bc/render_flythrough.py --mode full240 --res 1920 1080 --samples 48
 """

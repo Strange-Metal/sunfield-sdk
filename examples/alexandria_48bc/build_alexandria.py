@@ -39,18 +39,23 @@ def build_alexandria(load_hdri, load_pbr, load_blend):
     scene.render.engine = 'CYCLES'
 
     prefs = bpy.context.preferences.addons["cycles"].preferences
-    prefs.compute_device_type = 'OPTIX'
-    prefs.refresh_devices()
-
-    optix = [d for d in prefs.devices if d.type == 'OPTIX']
-    if not optix:
-        raise RuntimeError("Sunfield worker has no available OptiX GPU")
-
-    for device in prefs.devices:
-        device.use = device.type == 'OPTIX'
-
+    optix = []
     cy = scene.cycles
-    cy.device = 'GPU'
+    for backend in ("OPTIX", "CUDA", "METAL", "HIP"):
+        try:
+            prefs.compute_device_type = backend
+            prefs.refresh_devices()
+            found = [d for d in prefs.devices if d.type == backend]
+            if found:
+                optix = found
+                for device in prefs.devices:
+                    device.use = device.type == backend
+                cy.device = 'GPU'
+                break
+        except Exception:
+            continue
+    if not optix:
+        cy.device = 'CPU'
     cy.samples = 256
     cy.use_adaptive_sampling = True
     cy.adaptive_threshold = 0.012
@@ -1467,6 +1472,7 @@ def build_alexandria(load_hdri, load_pbr, load_blend):
         image.filepath_raw="/tmp/alexandria_papyrus_text.png"
         image.file_format='PNG'
         image.save()
+        image.pack()
         return image
 
     manuscript=material("Astronomical treatise",(0.8,0.6,0.3),0.74)
@@ -2559,4 +2565,94 @@ def build_alexandria(load_hdri, load_pbr, load_blend):
     return scene
 
 
-build_alexandria(load_hdri, load_pbr, load_blend)
+def _standalone_load_hdri(*_args, **_kwargs):
+    return None
+
+
+def _standalone_load_pbr(name, color=None, roughness=None, normal=None, displacement=None, ao=None):
+    mat = bpy.data.materials.new(name=name)
+    mat.use_nodes = True
+    nt = mat.node_tree
+    bsdf = next((n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+    if bsdf is None:
+        return mat
+
+    def _load_tex(path, colorspace):
+        if not path or not os.path.exists(path):
+            return None
+        node = nt.nodes.new("ShaderNodeTexImage")
+        node.image = bpy.data.images.load(path, check_existing=True)
+        node.image.colorspace_settings.name = colorspace
+        return node
+
+    col_n = _load_tex(color, "sRGB")
+    if col_n is not None:
+        nt.links.new(col_n.outputs["Color"], bsdf.inputs["Base Color"])
+    else:
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        noise = nt.nodes.new("ShaderNodeTexNoise")
+        noise.inputs["Scale"].default_value = 9.0
+        noise.inputs["Detail"].default_value = 6.0
+        noise.inputs["Roughness"].default_value = 0.65
+        ramp = nt.nodes.new("ShaderNodeValToRGB")
+        ramp.color_ramp.elements[0].color = (0.72, 0.70, 0.67, 1.0)
+        ramp.color_ramp.elements[1].color = (0.96, 0.94, 0.90, 1.0)
+        nt.links.new(tc.outputs["Object"], noise.inputs["Vector"])
+        nt.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
+        nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+        bump = nt.nodes.new("ShaderNodeBump")
+        bump.inputs["Strength"].default_value = 0.12
+        nt.links.new(noise.outputs["Fac"], bump.inputs["Height"])
+        nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+
+    rough_n = _load_tex(roughness, "Non-Color")
+    if rough_n is not None:
+        nt.links.new(rough_n.outputs["Color"], bsdf.inputs["Roughness"])
+    else:
+        bsdf.inputs["Roughness"].default_value = 0.58
+
+    nor_n = _load_tex(normal, "Non-Color")
+    if nor_n is not None:
+        nmap = nt.nodes.new("ShaderNodeNormalMap")
+        nt.links.new(nor_n.outputs["Color"], nmap.inputs["Color"])
+        nt.links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
+    return mat
+
+
+def _standalone_load_blend(path, location=(0, 0, 0), scale=1.0):
+    if path and os.path.exists(path):
+        with bpy.data.libraries.load(path, link=False) as (data_from, data_to):
+            data_to.objects = list(data_from.objects)
+        imported = []
+        for obj in data_to.objects:
+            if obj is not None:
+                bpy.context.scene.collection.objects.link(obj)
+                obj.location = location
+                obj.scale = (scale, scale, scale)
+                imported.append(obj)
+        if imported:
+            return imported
+    mesh = bpy.data.meshes.new(f"Placeholder | {os.path.basename(path or 'prop')}")
+    bm = bmesh.new()
+    bmesh.ops.create_icosphere(bm, subdivisions=2, radius=0.25)
+    bm.to_mesh(mesh)
+    bm.free()
+    obj = bpy.data.objects.new(mesh.name, mesh)
+    obj.location = location
+    obj.scale = (scale, scale, scale)
+    bpy.context.scene.collection.objects.link(obj)
+    return [obj]
+
+
+_g = globals()
+if "load_pbr" not in _g or "load_blend" not in _g:
+    print(
+        "NOTE | Running build_alexandria.py standalone without Sunfield worker asset mounts "
+        "(using procedural PBR & lightweight prop fallbacks). "
+        "For the full 80-texture packed CC0 scene, download https://sunfield.dev/alexandria/alexandria_48bc.blend"
+    )
+build_alexandria(
+    _g.get("load_hdri", _standalone_load_hdri),
+    _g.get("load_pbr", _standalone_load_pbr),
+    _g.get("load_blend", _standalone_load_blend),
+)
